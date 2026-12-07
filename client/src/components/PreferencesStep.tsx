@@ -22,14 +22,14 @@ export function PreferencesStep({ prefs, setPrefs, catalog, matchCount, total, o
     <div className="mx-auto max-w-3xl space-y-5">
       <Card className="space-y-7">
         <section>
-          <SectionBar sparkle="top-right" hint="We'll only show meals that fit.">🥗 Diet</SectionBar>
+          <SectionBar hint="We'll only show meals that fit.">🥗 Diet</SectionBar>
           <div className="flex flex-wrap gap-2">
             {DIETS.map((d) => <Chip key={d.id} active={prefs.diet === d.id} onClick={() => set('diet', d.id)}>{d.emoji} {d.label}</Chip>)}
           </div>
         </section>
 
         <section>
-          <SectionBar sparkle="right" hint="Meals containing these are never shown.">⚠️ Allergies & intolerances</SectionBar>
+          <SectionBar hint="Meals containing these are never shown.">⚠️ Allergies & intolerances</SectionBar>
           <div className="flex flex-wrap gap-2">
             {ALLERGENS.map((a) => (
               <Chip key={a.id} tone="red" active={prefs.allergies.includes(a.id)} onClick={() => set('allergies', toggle(prefs.allergies, a.id))}>
@@ -48,7 +48,7 @@ export function PreferencesStep({ prefs, setPrefs, catalog, matchCount, total, o
         </section>
 
         <section>
-          <SectionBar sparkle="left" hint="Swipe deck shows these first.">🌍 Favourite cuisines</SectionBar>
+          <SectionBar hint="Swipe deck shows these first.">🌍 Favourite cuisines</SectionBar>
           <div className="flex flex-wrap gap-2">
             {CUISINES.map((c) => <Chip key={c} tone="sky" active={prefs.cuisines.includes(c)} onClick={() => set('cuisines', toggle(prefs.cuisines, c))}>{c}</Chip>)}
           </div>
@@ -57,17 +57,17 @@ export function PreferencesStep({ prefs, setPrefs, catalog, matchCount, total, o
 
       <Card className="space-y-7">
         <section>
-          <SectionBar sparkle="bottom-left" hint="Recipes with these ingredients are skipped.">👎 Ingredients I dislike</SectionBar>
+          <SectionBar hint="Recipes with these ingredients are skipped.">👎 Ingredients I dislike</SectionBar>
           <IngredientPicker catalog={catalog} selected={prefs.dislikes} onChange={(v) => set('dislikes', v)} tone="berry" placeholder="Search ingredients… (e.g. mushrooms)" />
         </section>
 
         <section>
-          <SectionBar sparkle="top-right" hint="The planner uses these up first, and your shopping list only asks for what's missing.">🧊 Already in my fridge</SectionBar>
+          <SectionBar hint="The planner uses these up first, and your shopping list only asks for what's missing.">🧊 Already in my fridge</SectionBar>
           <FridgeEditor catalog={catalog} fridge={prefs} onChange={(atHome, atHomeQty) => setPrefs({ ...prefs, atHome, atHomeQty })} />
         </section>
 
         <section>
-          <SectionBar sparkle="right">⏱ Cooking time & people</SectionBar>
+          <SectionBar>⏱ Cooking time & people</SectionBar>
           <div className="grid grid-cols-2 gap-4 px-1">
             <label className="block">
               <span className="text-sm font-bold">Max cooking time: {prefs.maxMinutes} min</span>
