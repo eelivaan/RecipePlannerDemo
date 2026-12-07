@@ -1,4 +1,4 @@
-## Recipe Planning App Demo
+## About
 
 Our app is a personalized recipe discovery platform where users can scroll through an algorithm-driven feed of recipes tailored to their individual preferences and available ingredients.
 
