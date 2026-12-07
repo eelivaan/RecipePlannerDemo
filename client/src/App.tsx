@@ -167,6 +167,10 @@ export default function App() {
         </main>
       )}
 
+      <footer className="mt-12 text-center text-xs text-ink/40">
+        Recipe photos from <a href="https://www.themealdb.com" target="_blank" rel="noreferrer" className="underline hover:text-berry">TheMealDB</a>
+      </footer>
+
       {openRecipe && (
         <RecipeModal key={openRecipe.id} recipe={openRecipe} prefs={prefs} saved={likedIds.includes(openRecipe.id)}
           onToggleSave={() => toggleLiked(openRecipe.id)} onClose={closeRecipe} onAddToCart={cart.add} />

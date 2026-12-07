@@ -4,7 +4,11 @@ import type { Ingredient, IngredientRole, Recipe } from '../types.ts'
  * MOCK DATA – stands in for the `ingredients`, `recipes` and `recipe_ingredients` tables.
  * Recipes deliberately share ingredients (tomatoes, spinach, chickpeas, rice…) so the
  * planner can show how one shopping trip covers several meals.
+ * Photos come from TheMealDB (themealdb.com), free for development and educational use.
  */
+
+/** A TheMealDB photo, 500px version. */
+const mealdb = (file: string) => `https://www.themealdb.com/images/media/meals/${file}/large`
 const I = {
   pasta: { name: 'Spaghetti', unit: 'g', aisle: 'Grains & Pasta', emoji: '🍝', allergens: ['gluten'] },
   rice: { name: 'Rice', unit: 'g', aisle: 'Grains & Pasta', emoji: '🍚', allergens: [] },
@@ -59,6 +63,44 @@ const I = {
   cumin: { name: 'Cumin', unit: 'tsp', aisle: 'Spices & Sauces', emoji: '🧂', allergens: [], pantry: true },
   paprika: { name: 'Smoked paprika', unit: 'tsp', aisle: 'Spices & Sauces', emoji: '🌶️', allergens: [], pantry: true },
   salt: { name: 'Salt & pepper', unit: 'pinch', aisle: 'Spices & Sauces', emoji: '🧂', allergens: [], pantry: true },
+  cannelloni: { name: 'Cannelloni tubes', unit: 'g', aisle: 'Grains & Pasta', emoji: '🍝', allergens: ['gluten'] },
+  pita: { name: 'Pita bread', unit: 'pcs', aisle: 'Bakery', emoji: '🫓', allergens: ['gluten'] },
+  naan: { name: 'Naan bread', unit: 'pcs', aisle: 'Bakery', emoji: '🫓', allergens: ['gluten', 'dairy'], animal: 'dairy' },
+
+  beefSteak: { name: 'Beef steak', unit: 'g', aisle: 'Meat & Fish', emoji: '🥩', allergens: [], animal: 'meat' },
+  lamb: { name: 'Lamb leg', unit: 'g', aisle: 'Meat & Fish', emoji: '🍖', allergens: [], animal: 'meat' },
+  pancetta: { name: 'Pancetta', unit: 'g', aisle: 'Meat & Fish', emoji: '🥓', allergens: [], animal: 'meat' },
+  cod: { name: 'Cod fillet', unit: 'g', aisle: 'Meat & Fish', emoji: '🐟', allergens: ['fish'], animal: 'fish' },
+  tuna: { name: 'Tuna (can)', unit: 'cans', aisle: 'Pantry', emoji: '🐟', allergens: ['fish'], animal: 'fish' },
+  kidneyBeans: { name: 'Kidney beans (can)', unit: 'cans', aisle: 'Pantry', emoji: '🫘', allergens: [] },
+  cannellini: { name: 'Cannellini beans (can)', unit: 'cans', aisle: 'Pantry', emoji: '🫘', allergens: [] },
+  paneer: { name: 'Paneer', unit: 'g', aisle: 'Dairy & Eggs', emoji: '🧀', allergens: ['dairy'], animal: 'dairy' },
+
+  aubergine: { name: 'Aubergine', unit: 'pcs', aisle: 'Produce', emoji: '🍆', allergens: [] },
+  peas: { name: 'Green peas', unit: 'g', aisle: 'Produce', emoji: '🫛', allergens: [] },
+  greenBeans: { name: 'Green beans', unit: 'g', aisle: 'Produce', emoji: '🫛', allergens: [] },
+  cabbage: { name: 'White cabbage', unit: 'g', aisle: 'Produce', emoji: '🥬', allergens: [] },
+  lettuce: { name: 'Lettuce', unit: 'pcs', aisle: 'Produce', emoji: '🥬', allergens: [] },
+  leek: { name: 'Leek', unit: 'pcs', aisle: 'Produce', emoji: '🥬', allergens: [] },
+  springOnion: { name: 'Spring onions', unit: 'pcs', aisle: 'Produce', emoji: '🧅', allergens: [] },
+  beanSprouts: { name: 'Bean sprouts', unit: 'g', aisle: 'Produce', emoji: '🌱', allergens: [] },
+  parsley: { name: 'Fresh parsley', unit: 'bunch', aisle: 'Produce', emoji: '🌿', allergens: [] },
+  mint: { name: 'Fresh mint', unit: 'bunch', aisle: 'Produce', emoji: '🌿', allergens: [] },
+
+  ricotta: { name: 'Ricotta', unit: 'g', aisle: 'Dairy & Eggs', emoji: '🧀', allergens: ['dairy'], animal: 'dairy' },
+  mozzarella: { name: 'Mozzarella', unit: 'g', aisle: 'Dairy & Eggs', emoji: '🧀', allergens: ['dairy'], animal: 'dairy' },
+  cheddar: { name: 'Cheddar', unit: 'g', aisle: 'Dairy & Eggs', emoji: '🧀', allergens: ['dairy'], animal: 'dairy' },
+  milk: { name: 'Milk', unit: 'ml', aisle: 'Dairy & Eggs', emoji: '🥛', allergens: ['dairy'], animal: 'dairy' },
+  olives: { name: 'Black olives', unit: 'g', aisle: 'Pantry', emoji: '🫒', allergens: [] },
+  peanuts: { name: 'Roasted peanuts', unit: 'g', aisle: 'Pantry', emoji: '🥜', allergens: ['peanuts'] },
+  tahini: { name: 'Tahini', unit: 'tbsp', aisle: 'Pantry', emoji: '🥣', allergens: ['sesame'] },
+  fishSauce: { name: 'Fish sauce', unit: 'tbsp', aisle: 'Spices & Sauces', emoji: '🐟', allergens: ['fish'], animal: 'fish' },
+
+  garamMasala: { name: 'Garam masala', unit: 'tsp', aisle: 'Spices & Sauces', emoji: '🧂', allergens: [], pantry: true },
+  oregano: { name: 'Dried oregano', unit: 'tsp', aisle: 'Spices & Sauces', emoji: '🌿', allergens: [], pantry: true },
+  honey: { name: 'Honey', unit: 'tbsp', aisle: 'Pantry', emoji: '🍯', allergens: [], pantry: true },
+  butter: { name: 'Butter', unit: 'tbsp', aisle: 'Dairy & Eggs', emoji: '🧈', allergens: ['dairy'], animal: 'dairy', pantry: true },
+  flour: { name: 'Plain flour', unit: 'tbsp', aisle: 'Pantry', emoji: '🌾', allergens: ['gluten'], pantry: true },
 } satisfies Record<string, Omit<Ingredient, 'id'>>
 
 type IngId = keyof typeof I
@@ -71,6 +113,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'creamy-tomato-pasta', title: 'Creamy Tomato Pasta', emoji: '🍝', cuisine: 'Italian', minutes: 20, difficulty: 'Easy', servings: 2,
     author: 'Emma K.', rating: 4.8,
+    imageUrl: mealdb('ustsqw1468250014.jpg'),
     description: 'Quick and creamy pasta with fresh tomatoes, garlic and basil. Perfect for a cozy dinner.',
     ingredients: [line('pasta', 200, 'base'), line('tomatoes', 250, 'veg'), line('garlic', 2, 'veg'), line('cream', 150, 'sauce'), line('basil', 1, 'topping'), line('parmesan', 30, 'topping'), line('oliveOil', 1, 'sauce')],
     steps: [
@@ -84,6 +127,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'chickpea-spinach-curry', title: 'Chickpea Spinach Curry', emoji: '🍛', cuisine: 'Indian', minutes: 25, difficulty: 'Easy', servings: 2,
     author: 'Ravi P.', rating: 4.7,
+    imageUrl: mealdb('xvnx8j1763287209.jpg'),
     description: 'Coconut curry loaded with chickpeas and spinach. Leftovers taste even better.',
     ingredients: [line('chickpeas', 1, 'protein'), line('spinach', 100, 'veg'), line('coconutMilk', 1, 'sauce'), line('curry', 2, 'sauce'), line('onion', 1, 'veg'), line('garlic', 2, 'veg'), line('ginger', 2, 'veg'), line('rice', 150, 'base'), line('cilantro', 1, 'topping')],
     steps: [
@@ -97,6 +141,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'chicken-burrito-bowl', title: 'Chicken Burrito Bowl', emoji: '🌯', cuisine: 'Mexican', minutes: 30, difficulty: 'Easy', servings: 2,
     author: 'Lucia M.', rating: 4.6,
+    imageUrl: mealdb('z0ageb1583189517.jpg'),
     description: 'Smoky chicken, rice, black beans, corn and avocado with a squeeze of lime.',
     ingredients: [line('chicken', 300, 'protein'), line('rice', 150, 'base'), line('blackBeans', 1, 'protein'), line('corn', 100, 'veg'), line('avocado', 1, 'topping'), line('lime', 1, 'topping'), line('pepper', 1, 'veg'), line('paprika', 1, 'sauce'), line('cilantro', 1, 'topping')],
     steps: [
@@ -110,6 +155,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'shakshuka', title: 'Shakshuka', emoji: '🍳', cuisine: 'Mediterranean', minutes: 25, difficulty: 'Easy', servings: 2,
     author: 'Noa L.', rating: 4.8,
+    imageUrl: mealdb('g373701551450225.jpg'),
     description: 'Eggs poached in a spiced tomato and pepper sauce. Serve with crusty bread.',
     ingredients: [line('eggs', 4, 'protein'), line('cannedTomatoes', 1, 'sauce'), line('pepper', 1, 'veg'), line('onion', 1, 'veg'), line('garlic', 2, 'veg'), line('cumin', 1, 'sauce'), line('paprika', 1, 'sauce'), line('feta', 50, 'topping'), line('bread', 4, 'base')],
     steps: [
@@ -123,6 +169,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'teriyaki-salmon', title: 'Sticky Soy Salmon & Broccoli', emoji: '🐟', cuisine: 'Asian', minutes: 20, difficulty: 'Easy', servings: 2,
     author: 'Kenji T.', rating: 4.9,
+    imageUrl: mealdb('xxyupu1468262513.jpg'),
     description: 'Glazed salmon with garlic-ginger broccoli on a bed of fluffy rice.',
     ingredients: [line('salmon', 300, 'protein'), line('broccoli', 250, 'veg'), line('rice', 150, 'base'), line('soy', 3, 'sauce'), line('ginger', 2, 'sauce'), line('garlic', 2, 'veg'), line('sesame', 1, 'topping')],
     steps: [
@@ -136,6 +183,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'tofu-stir-fry', title: 'Crispy Tofu Stir-Fry', emoji: '🥢', cuisine: 'Asian', minutes: 25, difficulty: 'Medium', servings: 2,
     author: 'Mai N.', rating: 4.5,
+    imageUrl: mealdb('minfsc1763766806.jpg'),
     description: 'Crunchy tofu, peppers and broccoli tossed in soy, garlic and ginger.',
     ingredients: [line('tofu', 300, 'protein'), line('broccoli', 200, 'veg'), line('pepper', 1, 'veg'), line('noodles', 150, 'base'), line('soy', 3, 'sauce'), line('garlic', 2, 'sauce'), line('ginger', 2, 'sauce'), line('cashews', 30, 'topping')],
     steps: [
@@ -149,6 +197,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'greek-chickpea-salad', title: 'Greek Chickpea Salad', emoji: '🥗', cuisine: 'Mediterranean', minutes: 10, difficulty: 'Easy', servings: 2,
     author: 'Eleni G.', rating: 4.4,
+    imageUrl: mealdb('bqx8mc1782684286.jpg'),
     description: 'Crunchy cucumber, tomatoes, red onion, chickpeas and feta with lemon.',
     ingredients: [line('chickpeas', 1, 'protein'), line('cucumber', 1, 'veg'), line('tomatoes', 200, 'veg'), line('onion', 1, 'veg'), line('feta', 100, 'topping'), line('lemon', 1, 'sauce'), line('oliveOil', 2, 'sauce'), line('quinoa', 100, 'base')],
     steps: [
@@ -162,6 +211,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'veggie-tacos', title: 'Black Bean Tacos', emoji: '🌮', cuisine: 'Mexican', minutes: 15, difficulty: 'Easy', servings: 2,
     author: 'Lucia M.', rating: 4.6,
+    imageUrl: mealdb('dk70uv1784670127.jpg'),
     description: 'Smoky black beans, corn, avocado and lime in warm tortillas.',
     ingredients: [line('tortillas', 6, 'base'), line('blackBeans', 1, 'protein'), line('corn', 100, 'veg'), line('avocado', 1, 'topping'), line('onion', 1, 'veg'), line('lime', 1, 'sauce'), line('cilantro', 1, 'topping'), line('cumin', 1, 'sauce')],
     steps: [
@@ -175,6 +225,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'mushroom-risotto', title: 'Mushroom Spinach Risotto', emoji: '🍄', cuisine: 'Italian', minutes: 35, difficulty: 'Medium', servings: 2,
     author: 'Marco B.', rating: 4.7,
+    imageUrl: mealdb('1529446352.jpg'),
     description: 'Silky risotto with golden mushrooms, spinach and lots of parmesan.',
     ingredients: [line('rice', 180, 'base'), line('mushrooms', 250, 'veg'), line('spinach', 80, 'veg'), line('onion', 1, 'veg'), line('garlic', 2, 'veg'), line('parmesan', 40, 'topping'), line('oliveOil', 1, 'sauce')],
     steps: [
@@ -188,6 +239,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'shrimp-garlic-pasta', title: 'Garlic Shrimp Pasta', emoji: '🍤', cuisine: 'Italian', minutes: 20, difficulty: 'Easy', servings: 2,
     author: 'Emma K.', rating: 4.6,
+    imageUrl: mealdb('usywpp1511189717.jpg'),
     description: 'Juicy shrimp, cherry tomatoes and spinach with lemon and garlic.',
     ingredients: [line('pasta', 200, 'base'), line('shrimp', 250, 'protein'), line('tomatoes', 150, 'veg'), line('spinach', 60, 'veg'), line('garlic', 3, 'sauce'), line('lemon', 1, 'sauce'), line('oliveOil', 2, 'sauce')],
     steps: [
@@ -201,6 +253,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'red-lentil-dal', title: 'Red Lentil Dal', emoji: '🥣', cuisine: 'Indian', minutes: 30, difficulty: 'Easy', servings: 2,
     author: 'Ravi P.', rating: 4.8,
+    imageUrl: mealdb('wuxrtu1483564410.jpg'),
     description: 'Comforting lentils simmered with tomatoes, coconut, ginger and spices.',
     ingredients: [line('lentils', 180, 'protein'), line('cannedTomatoes', 1, 'sauce'), line('coconutMilk', 1, 'sauce'), line('onion', 1, 'veg'), line('garlic', 2, 'veg'), line('ginger', 2, 'veg'), line('cumin', 1, 'sauce'), line('rice', 150, 'base'), line('spinach', 60, 'veg')],
     steps: [
@@ -214,6 +267,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'peanut-noodles', title: 'Peanut Noodle Bowl', emoji: '🍜', cuisine: 'Asian', minutes: 15, difficulty: 'Easy', servings: 2,
     author: 'Mai N.', rating: 4.5,
+    imageUrl: mealdb('6g3rso1763486069.jpg'),
     description: 'Rice noodles, crunchy carrots and cucumber in a creamy peanut-lime sauce.',
     ingredients: [line('noodles', 150, 'base'), line('peanutButter', 3, 'sauce'), line('soy', 2, 'sauce'), line('lime', 1, 'sauce'), line('carrot', 2, 'veg'), line('cucumber', 1, 'veg'), line('cilantro', 1, 'topping'), line('sesame', 1, 'topping')],
     steps: [
@@ -227,6 +281,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'salmon-potato-traybake', title: 'Nordic Salmon Traybake', emoji: '🥔', cuisine: 'Nordic', minutes: 35, difficulty: 'Easy', servings: 2,
     author: 'Sofia H.', rating: 4.6,
+    imageUrl: mealdb('1548772327.jpg'),
     description: 'Salmon, crispy potatoes and broccoli with a dill-yogurt sauce.',
     ingredients: [line('salmon', 300, 'protein'), line('potatoes', 400, 'base'), line('broccoli', 200, 'veg'), line('dill', 1, 'topping'), line('yogurt', 100, 'sauce'), line('lemon', 1, 'sauce'), line('oliveOil', 1, 'sauce')],
     steps: [
@@ -240,6 +295,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'beef-chili', title: 'Smoky Beef Chili', emoji: '🌶️', cuisine: 'Mexican', minutes: 40, difficulty: 'Medium', servings: 2,
     author: 'Jack R.', rating: 4.7,
+    imageUrl: mealdb('uuqvwu1504629254.jpg'),
     description: 'Hearty chili with beans, peppers and corn. Even better the next day.',
     ingredients: [line('beef', 300, 'protein'), line('blackBeans', 1, 'protein'), line('cannedTomatoes', 1, 'sauce'), line('pepper', 1, 'veg'), line('onion', 1, 'veg'), line('corn', 80, 'veg'), line('paprika', 2, 'sauce'), line('cumin', 1, 'sauce'), line('rice', 150, 'base')],
     steps: [
@@ -253,6 +309,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'zucchini-frittata', title: 'Zucchini Feta Frittata', emoji: '🥚', cuisine: 'Mediterranean', minutes: 20, difficulty: 'Easy', servings: 2,
     author: 'Noa L.', rating: 4.3,
+    imageUrl: mealdb('qwtrtp1511799242.jpg'),
     description: 'Fluffy eggs with zucchini, spinach and salty feta. Great for lunch too.',
     ingredients: [line('eggs', 5, 'protein'), line('zucchini', 1, 'veg'), line('spinach', 60, 'veg'), line('feta', 60, 'topping'), line('onion', 1, 'veg'), line('oliveOil', 1, 'sauce')],
     steps: [
@@ -266,6 +323,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'chicken-coconut-soup', title: 'Thai Coconut Chicken Soup', emoji: '🥥', cuisine: 'Asian', minutes: 30, difficulty: 'Medium', servings: 2,
     author: 'Kenji T.', rating: 4.7,
+    imageUrl: mealdb('ol2xxt1763582263.jpg'),
     description: 'Fragrant coconut broth with chicken, mushrooms, ginger and lime.',
     ingredients: [line('chicken', 250, 'protein'), line('coconutMilk', 1, 'sauce'), line('mushrooms', 150, 'veg'), line('ginger', 3, 'sauce'), line('lime', 1, 'sauce'), line('curry', 1, 'sauce'), line('noodles', 100, 'base'), line('cilantro', 1, 'topping')],
     steps: [
@@ -279,6 +337,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'stuffed-peppers', title: 'Quinoa Stuffed Peppers', emoji: '🫑', cuisine: 'Mediterranean', minutes: 40, difficulty: 'Medium', servings: 2,
     author: 'Eleni G.', rating: 4.4,
+    imageUrl: mealdb('b66myb1683207208.jpg'),
     description: 'Sweet peppers filled with quinoa, tomatoes, chickpeas and herbs.',
     ingredients: [line('pepper', 3, 'base'), line('quinoa', 120, 'base'), line('chickpeas', 1, 'protein'), line('cannedTomatoes', 1, 'sauce'), line('onion', 1, 'veg'), line('feta', 50, 'topping'), line('basil', 1, 'topping')],
     steps: [
@@ -292,6 +351,7 @@ export const MOCK_RECIPES: Recipe[] = [
   {
     id: 'avocado-toast-eggs', title: 'Loaded Avocado Toast', emoji: '🥑', cuisine: 'Nordic', minutes: 10, difficulty: 'Easy', servings: 2,
     author: 'Sofia H.', rating: 4.5,
+    imageUrl: mealdb('lz9rw91779733434.jpg'),
     description: 'Sourdough with smashed avocado, jammy eggs, tomatoes and lime.',
     ingredients: [line('bread', 4, 'base'), line('avocado', 2, 'topping'), line('eggs', 2, 'protein'), line('tomatoes', 100, 'veg'), line('lime', 1, 'sauce'), line('salt', 1, 'sauce')],
     steps: [
@@ -299,6 +359,342 @@ export const MOCK_RECIPES: Recipe[] = [
       'Toast the bread.',
       'Mash the avocado with lime juice, salt and pepper.',
       'Spread the avocado on the toast and top with halved tomatoes and the eggs.',
+    ],
+  },
+  {
+    id: 'spaghetti-bolognese', title: 'Spaghetti Bolognese', emoji: '🍝', cuisine: 'Italian', minutes: 45, difficulty: 'Easy', servings: 2,
+    author: 'Marco B.', rating: 4.8,
+    imageUrl: mealdb('sutysw1468247559.jpg'),
+    description: 'Slow-simmered beef ragù with carrots and tomatoes, finished with plenty of parmesan.',
+    ingredients: [line('pasta', 200, 'base'), line('beef', 250, 'protein'), line('onion', 1, 'veg'), line('carrot', 1, 'veg'), line('garlic', 2, 'veg'), line('cannedTomatoes', 1, 'sauce'), line('oregano', 1, 'sauce'), line('oliveOil', 1, 'sauce'), line('parmesan', 30, 'topping')],
+    steps: [
+      'Fry the chopped onion and grated carrot in the olive oil for 5 minutes.',
+      'Add the garlic and ground beef and brown for 6 minutes, breaking it up.',
+      'Stir in the crushed tomatoes and oregano and simmer for 25 minutes.',
+      'Cook the spaghetti in salted boiling water until al dente.',
+      'Toss the pasta with the sauce and serve topped with parmesan.',
+    ],
+  },
+  {
+    id: 'spaghetti-carbonara', title: 'Spaghetti Carbonara', emoji: '🥓', cuisine: 'Italian', minutes: 20, difficulty: 'Easy', servings: 2,
+    author: 'Emma K.', rating: 4.9,
+    imageUrl: mealdb('llcbn01574260722.jpg'),
+    description: 'Silky egg and parmesan sauce with crispy pancetta. No cream needed.',
+    ingredients: [line('pasta', 200, 'base'), line('pancetta', 120, 'protein'), line('eggs', 2, 'sauce'), line('parmesan', 50, 'topping'), line('salt', 1, 'sauce')],
+    steps: [
+      'Cook the spaghetti in salted boiling water until al dente, saving a cup of the cooking water.',
+      'Fry the pancetta until crisp.',
+      'Whisk the eggs with most of the parmesan and plenty of black pepper.',
+      'Take the pan off the heat, add the pasta to the pancetta, then stir in the egg mix with a splash of pasta water until silky.',
+      'Serve straight away with the rest of the parmesan.',
+    ],
+  },
+  {
+    id: 'spinach-ricotta-cannelloni', title: 'Spinach & Ricotta Cannelloni', emoji: '🧀', cuisine: 'Italian', minutes: 50, difficulty: 'Medium', servings: 2,
+    author: 'Giulia R.', rating: 4.6,
+    imageUrl: mealdb('wspuvp1511303478.jpg'),
+    description: 'Pasta tubes stuffed with spinach and ricotta, baked in tomato sauce under melted mozzarella.',
+    ingredients: [line('cannelloni', 150, 'base'), line('ricotta', 250, 'protein'), line('spinach', 200, 'veg'), line('garlic', 2, 'veg'), line('cannedTomatoes', 1, 'sauce'), line('mozzarella', 125, 'topping'), line('parmesan', 20, 'topping')],
+    steps: [
+      'Heat the oven to 200 degrees Celsius.',
+      'Wilt the spinach, squeeze out the water and chop it.',
+      'Mix the spinach with the ricotta, half the parmesan, salt and pepper, and fill the cannelloni tubes.',
+      'Spread the crushed tomatoes mixed with the garlic in a baking dish and lay the tubes on top.',
+      'Cover with torn mozzarella and the rest of the parmesan and bake for 30 minutes until bubbling.',
+    ],
+  },
+  {
+    id: 'ribollita', title: 'Tuscan Ribollita', emoji: '🥣', cuisine: 'Italian', minutes: 45, difficulty: 'Easy', servings: 2,
+    author: 'Giulia R.', rating: 4.5,
+    imageUrl: mealdb('xrrwpx1487347049.jpg'),
+    description: 'Hearty Tuscan bean and vegetable soup, thickened with torn bread.',
+    ingredients: [line('bread', 4, 'base'), line('cannellini', 1, 'protein'), line('carrot', 2, 'veg'), line('onion', 1, 'veg'), line('garlic', 2, 'veg'), line('cabbage', 150, 'veg'), line('cannedTomatoes', 1, 'sauce'), line('oliveOil', 2, 'sauce'), line('parmesan', 20, 'topping')],
+    steps: [
+      'Fry the onion, carrots and garlic in the olive oil for 8 minutes.',
+      'Add the shredded cabbage, crushed tomatoes and 750 milliliters of water and simmer for 15 minutes.',
+      'Add the drained beans and simmer for 10 minutes more.',
+      'Tear in the bread and stir until the soup thickens.',
+      'Serve drizzled with olive oil and topped with parmesan.',
+    ],
+  },
+  {
+    id: 'chicken-fried-rice', title: 'Chicken Fried Rice', emoji: '🍚', cuisine: 'Asian', minutes: 20, difficulty: 'Easy', servings: 2,
+    author: 'Kenji T.', rating: 4.7,
+    imageUrl: mealdb('wuyd2h1765655837.jpg'),
+    description: 'Leftover-friendly fried rice with chicken, egg, peas and soy.',
+    ingredients: [line('rice', 150, 'base'), line('chicken', 200, 'protein'), line('eggs', 2, 'protein'), line('peas', 100, 'veg'), line('carrot', 1, 'veg'), line('soy', 2, 'sauce'), line('garlic', 2, 'sauce'), line('springOnion', 2, 'topping')],
+    steps: [
+      'Cook the rice and let it cool, or use leftover rice.',
+      'Stir-fry the diced chicken in a hot pan for 5 minutes, then push it to one side.',
+      'Scramble the eggs in the same pan.',
+      'Add the garlic, diced carrot and peas and stir-fry for 3 minutes.',
+      'Add the rice and soy sauce and toss for 3 minutes until hot. Top with spring onions.',
+    ],
+  },
+  {
+    id: 'beef-broccoli', title: 'Beef & Broccoli Stir-Fry', emoji: '🥦', cuisine: 'Asian', minutes: 20, difficulty: 'Easy', servings: 2,
+    author: 'Mai N.', rating: 4.6,
+    imageUrl: mealdb('m0p0j81765568742.jpg'),
+    description: 'Tender beef strips and broccoli in a glossy garlic-ginger soy sauce.',
+    ingredients: [line('rice', 150, 'base'), line('beefSteak', 250, 'protein'), line('broccoli', 250, 'veg'), line('soy', 3, 'sauce'), line('garlic', 2, 'sauce'), line('ginger', 2, 'sauce'), line('honey', 1, 'sauce'), line('sesame', 1, 'topping')],
+    steps: [
+      'Cook the rice according to the pack instructions.',
+      'Mix the soy sauce, honey, grated ginger and garlic with 3 tablespoons of water.',
+      'Sear the thinly sliced beef in a very hot pan for 2 minutes, then set it aside.',
+      'Stir-fry the broccoli for 4 minutes with a splash of water.',
+      'Return the beef, pour in the sauce and toss for 1 minute. Serve over the rice with sesame seeds.',
+    ],
+  },
+  {
+    id: 'pad-thai', title: 'Shrimp Pad Thai', emoji: '🍤', cuisine: 'Asian', minutes: 25, difficulty: 'Medium', servings: 2,
+    author: 'Mai N.', rating: 4.8,
+    imageUrl: mealdb('rg9ze01763479093.jpg'),
+    description: 'Rice noodles stir-fried with shrimp, egg and bean sprouts, topped with crushed peanuts.',
+    ingredients: [line('noodles', 150, 'base'), line('shrimp', 200, 'protein'), line('eggs', 2, 'protein'), line('beanSprouts', 100, 'veg'), line('springOnion', 2, 'veg'), line('fishSauce', 2, 'sauce'), line('lime', 1, 'sauce'), line('honey', 1, 'sauce'), line('peanuts', 30, 'topping')],
+    steps: [
+      'Soak the rice noodles in hot water for 8 minutes, then drain.',
+      'Mix the fish sauce and honey with the juice of half the lime.',
+      'Stir-fry the shrimp for 2 minutes, push them aside and scramble the eggs.',
+      'Add the noodles and sauce and toss for 2 minutes.',
+      'Add the bean sprouts and spring onions, then serve with crushed peanuts and lime wedges.',
+    ],
+  },
+  {
+    id: 'thai-green-curry', title: 'Thai Green Chicken Curry', emoji: '🍛', cuisine: 'Asian', minutes: 30, difficulty: 'Easy', servings: 2,
+    author: 'Kenji T.', rating: 4.7,
+    imageUrl: mealdb('sstssx1487349585.jpg'),
+    description: 'Fragrant green curry with chicken, green beans and coconut milk.',
+    ingredients: [line('rice', 150, 'base'), line('chicken', 300, 'protein'), line('greenBeans', 150, 'veg'), line('pepper', 1, 'veg'), line('coconutMilk', 1, 'sauce'), line('curry', 2, 'sauce'), line('fishSauce', 1, 'sauce'), line('lime', 1, 'sauce'), line('basil', 1, 'topping')],
+    steps: [
+      'Start cooking the rice according to the pack instructions.',
+      'Fry the curry paste in a splash of the coconut milk for 1 minute.',
+      'Add the sliced chicken and cook for 5 minutes.',
+      'Pour in the rest of the coconut milk with the green beans and pepper and simmer for 10 minutes.',
+      'Season with fish sauce and lime juice and serve over the rice with basil.',
+    ],
+  },
+  {
+    id: 'tomato-egg-stir-fry', title: 'Tomato & Egg Stir-Fry', emoji: '🍅', cuisine: 'Asian', minutes: 15, difficulty: 'Easy', servings: 2,
+    author: 'Mai N.', rating: 4.5,
+    imageUrl: mealdb('rwvw8q1765660071.jpg'),
+    description: 'A Chinese home-cooking classic: soft scrambled eggs in a sweet and sour tomato sauce.',
+    ingredients: [line('rice', 150, 'base'), line('eggs', 4, 'protein'), line('tomatoes', 300, 'veg'), line('soy', 1, 'sauce'), line('honey', 1, 'sauce'), line('springOnion', 2, 'topping')],
+    steps: [
+      'Cook the rice according to the pack instructions.',
+      'Beat the eggs with a pinch of salt, softly scramble them and set them aside.',
+      'Fry the chopped tomatoes for 4 minutes until saucy.',
+      'Add the soy sauce and honey, then fold the eggs back in.',
+      'Serve over the rice topped with spring onions.',
+    ],
+  },
+  {
+    id: 'chickpea-fajitas', title: 'Smoky Chickpea Fajitas', emoji: '🫑', cuisine: 'Mexican', minutes: 25, difficulty: 'Easy', servings: 2,
+    author: 'Lucia M.', rating: 4.4,
+    imageUrl: mealdb('tvtxpq1511464705.jpg'),
+    description: 'Roasted chickpeas, peppers and onions in warm tortillas with yogurt and avocado.',
+    ingredients: [line('tortillas', 6, 'base'), line('chickpeas', 1, 'protein'), line('pepper', 2, 'veg'), line('onion', 1, 'veg'), line('paprika', 1, 'sauce'), line('cumin', 1, 'sauce'), line('lime', 1, 'sauce'), line('yogurt', 100, 'topping'), line('avocado', 1, 'topping')],
+    steps: [
+      'Heat the oven to 200 degrees Celsius.',
+      'Toss the drained chickpeas, sliced peppers and onion with the paprika, cumin and a little oil.',
+      'Roast for 20 minutes until the chickpeas are crisp.',
+      'Warm the tortillas and squeeze lime over the filling.',
+      'Fill the tortillas and top with yogurt and sliced avocado.',
+    ],
+  },
+  {
+    id: 'chicken-enchilada-casserole', title: 'Chicken Enchilada Bake', emoji: '🧀', cuisine: 'Mexican', minutes: 45, difficulty: 'Medium', servings: 2,
+    author: 'Jack R.', rating: 4.6,
+    imageUrl: mealdb('qtuwxu1468233098.jpg'),
+    description: 'Layers of tortillas, chicken, beans and salsa baked under melted cheddar.',
+    ingredients: [line('tortillas', 6, 'base'), line('chicken', 300, 'protein'), line('blackBeans', 1, 'protein'), line('corn', 100, 'veg'), line('onion', 1, 'veg'), line('cannedTomatoes', 1, 'sauce'), line('cumin', 1, 'sauce'), line('cheddar', 100, 'topping'), line('cilantro', 1, 'topping')],
+    steps: [
+      'Heat the oven to 190 degrees Celsius.',
+      'Fry the onion, then add the diced chicken and cumin and cook for 6 minutes.',
+      'Stir in the crushed tomatoes, beans and corn and simmer for 5 minutes.',
+      'Layer tortillas and filling in a baking dish, finish with tortillas and cover with cheddar.',
+      'Bake for 20 minutes and serve topped with cilantro.',
+    ],
+  },
+  {
+    id: 'fish-tacos', title: 'Cajun Fish Tacos', emoji: '🌮', cuisine: 'Mexican', minutes: 20, difficulty: 'Easy', servings: 2,
+    author: 'Lucia M.', rating: 4.7,
+    imageUrl: mealdb('uvuyxu1503067369.jpg'),
+    description: 'Spiced white fish in tortillas with crunchy cabbage slaw and lime yogurt.',
+    ingredients: [line('tortillas', 6, 'base'), line('cod', 300, 'protein'), line('cabbage', 150, 'veg'), line('lime', 1, 'sauce'), line('yogurt', 100, 'sauce'), line('paprika', 1, 'sauce'), line('avocado', 1, 'topping'), line('cilantro', 1, 'topping')],
+    steps: [
+      'Season the fish with smoked paprika, salt and pepper.',
+      'Mix the shredded cabbage with half the lime juice.',
+      'Stir the rest of the lime juice into the yogurt.',
+      'Pan-fry the fish for 3 minutes on each side, then flake it.',
+      'Fill warm tortillas with slaw, fish and avocado, and top with lime yogurt and cilantro.',
+    ],
+  },
+  {
+    id: 'lamb-souvlaki', title: 'Lamb Souvlaki & Tzatziki', emoji: '🍢', cuisine: 'Mediterranean', minutes: 30, difficulty: 'Easy', servings: 2,
+    author: 'Eleni G.', rating: 4.8,
+    imageUrl: mealdb('rjhf741585564676.jpg'),
+    description: 'Lemon and garlic lamb skewers in warm pita with cucumber tzatziki.',
+    ingredients: [line('pita', 4, 'base'), line('lamb', 300, 'protein'), line('cucumber', 1, 'veg'), line('tomatoes', 100, 'veg'), line('yogurt', 150, 'sauce'), line('lemon', 1, 'sauce'), line('garlic', 2, 'sauce'), line('oregano', 1, 'sauce'), line('oliveOil', 1, 'sauce'), line('mint', 1, 'topping')],
+    steps: [
+      'Marinate the cubed lamb with lemon juice, garlic, oregano and olive oil for 10 minutes.',
+      'Grate the cucumber, squeeze it dry and mix it with the yogurt and chopped mint.',
+      'Thread the lamb onto skewers and grill for 8 to 10 minutes, turning often.',
+      'Warm the pita breads.',
+      'Fill the pitas with lamb, tomatoes and tzatziki.',
+    ],
+  },
+  {
+    id: 'falafel-pita', title: 'Falafel Pita with Tahini', emoji: '🧆', cuisine: 'Mediterranean', minutes: 30, difficulty: 'Medium', servings: 2,
+    author: 'Noa L.', rating: 4.6,
+    imageUrl: mealdb('ae6clc1760524712.jpg'),
+    description: 'Crispy chickpea falafel in pita with tomatoes and a lemony tahini yogurt sauce.',
+    ingredients: [line('pita', 4, 'base'), line('chickpeas', 1, 'protein'), line('onion', 1, 'veg'), line('garlic', 2, 'veg'), line('parsley', 1, 'veg'), line('tomatoes', 100, 'veg'), line('flour', 2, 'base'), line('cumin', 1, 'sauce'), line('tahini', 2, 'sauce'), line('yogurt', 100, 'sauce'), line('lemon', 1, 'sauce')],
+    steps: [
+      'Blitz the drained chickpeas with the onion, garlic, parsley, cumin and flour into a rough paste.',
+      'Shape the mixture into 12 small patties.',
+      'Shallow-fry them for 3 minutes on each side until golden.',
+      'Mix the tahini, yogurt and lemon juice with a pinch of salt.',
+      'Serve the falafel in warm pita with tomatoes and the tahini sauce.',
+    ],
+  },
+  {
+    id: 'ratatouille', title: 'Ratatouille', emoji: '🍆', cuisine: 'Mediterranean', minutes: 50, difficulty: 'Easy', servings: 2,
+    author: 'Claire D.', rating: 4.5,
+    imageUrl: mealdb('wrpwuu1511786491.jpg'),
+    description: 'Slow-cooked Provençal stew of aubergine, zucchini, peppers and tomatoes.',
+    ingredients: [line('bread', 4, 'base'), line('aubergine', 1, 'veg'), line('zucchini', 1, 'veg'), line('pepper', 2, 'veg'), line('onion', 1, 'veg'), line('garlic', 3, 'veg'), line('cannedTomatoes', 1, 'sauce'), line('oliveOil', 3, 'sauce'), line('basil', 1, 'topping')],
+    steps: [
+      'Cut the aubergine, zucchini and peppers into bite-sized chunks.',
+      'Fry the onion and garlic in the olive oil for 5 minutes.',
+      'Add the aubergine and peppers and cook for 10 minutes, stirring.',
+      'Add the zucchini and crushed tomatoes and simmer gently for 25 minutes.',
+      'Stir in torn basil and serve with crusty bread.',
+    ],
+  },
+  {
+    id: 'spanish-tortilla', title: 'Spanish Tortilla', emoji: '🥔', cuisine: 'Mediterranean', minutes: 40, difficulty: 'Medium', servings: 2,
+    author: 'Pablo S.', rating: 4.6,
+    imageUrl: mealdb('quuxsx1511476154.jpg'),
+    description: 'Thick Spanish omelette of slow-cooked potatoes and onion. Great warm or cold.',
+    ingredients: [line('potatoes', 400, 'base'), line('eggs', 5, 'protein'), line('onion', 1, 'veg'), line('oliveOil', 4, 'sauce'), line('salt', 1, 'sauce'), line('parsley', 1, 'topping')],
+    steps: [
+      'Thinly slice the potatoes and onion.',
+      'Cook them gently in the olive oil for 20 minutes until soft but not browned.',
+      'Beat the eggs with salt, then stir in the drained potatoes and onion.',
+      'Pour into a small pan and cook on low heat for 8 minutes.',
+      'Flip it using a plate and cook for 3 minutes more. Serve sprinkled with parsley.',
+    ],
+  },
+  {
+    id: 'tuna-nicoise', title: 'Tuna Niçoise Salad', emoji: '🥗', cuisine: 'Mediterranean', minutes: 25, difficulty: 'Easy', servings: 2,
+    author: 'Claire D.', rating: 4.5,
+    imageUrl: mealdb('yypwwq1511304979.jpg'),
+    description: 'Classic French salad of tuna, eggs, potatoes, green beans and olives.',
+    ingredients: [line('potatoes', 300, 'base'), line('tuna', 1, 'protein'), line('eggs', 2, 'protein'), line('greenBeans', 150, 'veg'), line('tomatoes', 150, 'veg'), line('lettuce', 1, 'veg'), line('oliveOil', 2, 'sauce'), line('lemon', 1, 'sauce'), line('olives', 50, 'topping')],
+    steps: [
+      'Boil the potatoes for 15 minutes, adding the green beans for the last 4 minutes.',
+      'Boil the eggs for 8 minutes, cool them and cut them in half.',
+      'Whisk the olive oil and lemon juice with salt and pepper.',
+      'Arrange the lettuce, potatoes, beans, tomatoes and tuna on plates.',
+      'Top with the eggs and olives and drizzle over the dressing.',
+    ],
+  },
+  {
+    id: 'chicken-shawarma', title: 'Chicken Shawarma Wraps', emoji: '🌯', cuisine: 'Mediterranean', minutes: 35, difficulty: 'Easy', servings: 2,
+    author: 'Omar H.', rating: 4.8,
+    imageUrl: mealdb('hcg6l91763596970.jpg'),
+    description: 'Spiced chicken with garlic-herb yogurt sauce and crunchy salad in warm pita.',
+    ingredients: [line('pita', 4, 'base'), line('chicken', 300, 'protein'), line('cucumber', 1, 'veg'), line('tomatoes', 100, 'veg'), line('yogurt', 150, 'sauce'), line('garlic', 2, 'sauce'), line('cumin', 1, 'sauce'), line('paprika', 1, 'sauce'), line('lemon', 1, 'sauce'), line('parsley', 1, 'topping')],
+    steps: [
+      'Toss the sliced chicken with the cumin, paprika, half the garlic, lemon juice and a little oil.',
+      'Mix the yogurt with the rest of the garlic and chopped parsley.',
+      'Pan-fry the chicken for 8 minutes until charred at the edges.',
+      'Chop the cucumber and tomatoes.',
+      'Fill warm pitas with the chicken, salad and garlic yogurt sauce.',
+    ],
+  },
+  {
+    id: 'tandoori-chicken', title: 'Tandoori Chicken & Raita', emoji: '🍗', cuisine: 'Indian', minutes: 40, difficulty: 'Easy', servings: 2,
+    author: 'Ravi P.', rating: 4.8,
+    imageUrl: mealdb('qptpvt1487339892.jpg'),
+    description: 'Yogurt-marinated chicken roasted until smoky, with rice and cooling cucumber raita.',
+    ingredients: [line('rice', 150, 'base'), line('chicken', 400, 'protein'), line('cucumber', 1, 'veg'), line('yogurt', 200, 'sauce'), line('garamMasala', 2, 'sauce'), line('paprika', 1, 'sauce'), line('garlic', 2, 'sauce'), line('ginger', 2, 'sauce'), line('lemon', 1, 'sauce'), line('cilantro', 1, 'topping')],
+    steps: [
+      'Mix half the yogurt with the garam masala, paprika, grated garlic, ginger and lemon juice.',
+      'Coat the chicken in the marinade and leave it for at least 10 minutes.',
+      'Heat the oven to 220 degrees Celsius and start cooking the rice.',
+      'Roast the chicken for 25 minutes until charred at the edges.',
+      'Mix the rest of the yogurt with grated cucumber and serve with the chicken, rice and cilantro.',
+    ],
+  },
+  {
+    id: 'matar-paneer', title: 'Matar Paneer', emoji: '🧀', cuisine: 'Indian', minutes: 30, difficulty: 'Easy', servings: 2,
+    author: 'Ravi P.', rating: 4.6,
+    imageUrl: mealdb('xxpqsy1511452222.jpg'),
+    description: 'Golden paneer cubes and sweet peas in a spiced tomato gravy.',
+    ingredients: [line('rice', 150, 'base'), line('paneer', 200, 'protein'), line('peas', 150, 'veg'), line('onion', 1, 'veg'), line('garlic', 2, 'veg'), line('ginger', 2, 'veg'), line('cannedTomatoes', 1, 'sauce'), line('garamMasala', 1, 'sauce'), line('cream', 50, 'sauce'), line('cilantro', 1, 'topping')],
+    steps: [
+      'Start cooking the rice according to the pack instructions.',
+      'Fry the paneer cubes until golden, then set them aside.',
+      'Fry the onion, garlic and ginger for 5 minutes, then add the garam masala.',
+      'Add the crushed tomatoes and simmer for 10 minutes, then stir in the peas and paneer.',
+      'Finish with a splash of cream and serve with the rice and cilantro.',
+    ],
+  },
+  {
+    id: 'baingan-bharta', title: 'Baingan Bharta', emoji: '🍆', cuisine: 'Indian', minutes: 35, difficulty: 'Easy', servings: 2,
+    author: 'Anjali S.', rating: 4.4,
+    imageUrl: mealdb('urtpqw1487341253.jpg'),
+    description: 'Smoky mashed aubergine cooked with onion, tomato and warm spices.',
+    ingredients: [line('naan', 2, 'base'), line('aubergine', 2, 'veg'), line('onion', 1, 'veg'), line('tomatoes', 200, 'veg'), line('garlic', 2, 'sauce'), line('ginger', 2, 'sauce'), line('cumin', 1, 'sauce'), line('garamMasala', 1, 'sauce'), line('cilantro', 1, 'topping')],
+    steps: [
+      'Roast the aubergines in a hot oven or over a gas flame until black and collapsed.',
+      'Peel off the skin and mash the flesh.',
+      'Fry the onion with the cumin for 5 minutes, then add the garlic and ginger.',
+      'Add the chopped tomatoes and cook for 5 minutes, then stir in the aubergine and garam masala.',
+      'Simmer for 5 minutes, top with cilantro and serve with warm naan.',
+    ],
+  },
+  {
+    id: 'rajma', title: 'Rajma Kidney Bean Curry', emoji: '🫘', cuisine: 'Indian', minutes: 35, difficulty: 'Easy', servings: 2,
+    author: 'Anjali S.', rating: 4.5,
+    imageUrl: mealdb('sywrsu1511463066.jpg'),
+    description: 'North Indian comfort food: kidney beans simmered in a thick spiced tomato sauce.',
+    ingredients: [line('rice', 150, 'base'), line('kidneyBeans', 2, 'protein'), line('onion', 1, 'veg'), line('garlic', 2, 'veg'), line('ginger', 2, 'veg'), line('cannedTomatoes', 1, 'sauce'), line('garamMasala', 1, 'sauce'), line('cumin', 1, 'sauce'), line('cilantro', 1, 'topping')],
+    steps: [
+      'Start cooking the rice according to the pack instructions.',
+      'Fry the onion until golden, then add the garlic, ginger and spices.',
+      'Add the crushed tomatoes and cook for 5 minutes.',
+      'Add the drained beans with 200 milliliters of water and simmer for 20 minutes, mashing a few beans.',
+      'Serve with the rice and cilantro.',
+    ],
+  },
+  {
+    id: 'fiskesuppe', title: 'Norwegian Fish Soup', emoji: '🐟', cuisine: 'Nordic', minutes: 30, difficulty: 'Easy', servings: 2,
+    author: 'Sofia H.', rating: 4.7,
+    imageUrl: mealdb('raqjbj1762773035.jpg'),
+    description: 'Creamy fiskesuppe with salmon, cod, potatoes, carrots and leek.',
+    ingredients: [line('potatoes', 200, 'base'), line('salmon', 150, 'protein'), line('cod', 150, 'protein'), line('carrot', 2, 'veg'), line('leek', 1, 'veg'), line('milk', 400, 'sauce'), line('cream', 100, 'sauce'), line('butter', 1, 'sauce'), line('dill', 1, 'topping')],
+    steps: [
+      'Melt the butter and soften the sliced leek and carrots for 5 minutes.',
+      'Add the diced potatoes, the milk and 300 milliliters of water and simmer for 12 minutes.',
+      'Add the cubed salmon and cod and poach gently for 5 minutes.',
+      'Stir in the cream and season with salt and pepper.',
+      'Serve sprinkled with chopped dill.',
+    ],
+  },
+  {
+    id: 'karbonader', title: 'Karbonader with Onions', emoji: '🥩', cuisine: 'Nordic', minutes: 30, difficulty: 'Easy', servings: 2,
+    author: 'Lars N.', rating: 4.5,
+    imageUrl: mealdb('0bpjb11763075817.jpg'),
+    description: 'Norwegian beef patties with sweet caramelised onions, gravy, potatoes and carrots.',
+    ingredients: [line('potatoes', 400, 'base'), line('beef', 300, 'protein'), line('onion', 2, 'veg'), line('carrot', 2, 'veg'), line('butter', 2, 'sauce'), line('flour', 1, 'sauce'), line('parsley', 1, 'topping')],
+    steps: [
+      'Boil the potatoes and carrots for 20 minutes.',
+      'Season the beef, shape it into 4 flat patties and fry them in butter for 4 minutes on each side.',
+      'Fry the sliced onions in the same pan for 10 minutes until soft and golden.',
+      'Sprinkle in the flour, add 250 milliliters of water and simmer into a gravy.',
+      'Return the patties to warm through and serve with the potatoes, carrots and parsley.',
     ],
   },
 ]

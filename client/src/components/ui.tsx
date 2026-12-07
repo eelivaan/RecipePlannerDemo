@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Cuisine, Recipe } from '../types.ts'
 
 export function Chip({ active, onClick, children, tone = 'berry', title }: {
@@ -66,10 +66,16 @@ const GRADIENT: Record<Cuisine, string> = {
   Nordic: 'from-blue-100 via-sky-100 to-indigo-200',
 }
 
-/** Visual for a recipe: photo if the DB provides one, otherwise emoji on a cuisine gradient. */
+/** Visual for a recipe: its photo if it has one (and it loads), otherwise emoji on a cuisine gradient. */
 export function RecipeHero({ recipe, size = 'lg' }: { recipe: Recipe; size?: 'lg' | 'sm' }) {
+  const [broken, setBroken] = useState(false)
   const h = size === 'lg' ? 'h-56 text-8xl' : 'h-24 text-4xl'
-  if (recipe.imageUrl) return <img src={recipe.imageUrl} alt={recipe.title} className={`${h} w-full object-cover`} draggable={false} />
+  if (recipe.imageUrl && !broken) {
+    return (
+      <img src={recipe.imageUrl} alt={recipe.title} loading="lazy" draggable={false} onError={() => setBroken(true)}
+        className={`${h} w-full bg-gradient-to-br object-cover ${GRADIENT[recipe.cuisine]}`} />
+    )
+  }
   return (
     <div className={`${h} flex w-full items-center justify-center bg-gradient-to-br ${GRADIENT[recipe.cuisine]}`}>
       <span className="drop-shadow-xl">{recipe.emoji}</span>
