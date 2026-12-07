@@ -1,6 +1,4 @@
-## RecipePlannerDemo
-
-<img width="1213" height="1296" alt="Tastyly Creamy Tomato Pasta App" src="https://github.com/user-attachments/assets/32abac19-ae0f-4155-99c9-d88febbc6607" />
+## Recipe Planning App Demo
 
 Our app is a personalized recipe discovery platform where users can scroll through an algorithm-driven feed of recipes tailored to their individual preferences and available ingredients.
 
