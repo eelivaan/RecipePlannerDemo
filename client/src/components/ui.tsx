@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import type { Cuisine, Recipe } from '../types.ts'
 
 export function Chip({ active, onClick, children, tone = 'berry', title }: {
@@ -72,6 +72,26 @@ export function MetaPills({ recipe }: { recipe: Recipe }) {
       <span className="rounded-full bg-berry-soft px-2.5 py-1">🍴 {recipe.difficulty}</span>
       <span className="rounded-full bg-berry-soft px-2.5 py-1">⭐ {recipe.rating}</span>
       <span className="rounded-full bg-sky-soft px-2.5 py-1">{recipe.cuisine}</span>
+    </div>
+  )
+}
+
+/** Centered dialog (a bottom sheet on phones). Closes on Escape or a click outside. */
+export function Modal({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden' // keep the page behind from scrolling
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = overflow }
+  }, [onClose])
+  return (
+    <div role="dialog" aria-modal="true" aria-label={label} onClick={onClose}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-4">
+      <div onClick={(e) => e.stopPropagation()}
+        className="animate-pop max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-[2rem] bg-white shadow-2xl sm:rounded-[2rem]">
+        {children}
+      </div>
     </div>
   )
 }

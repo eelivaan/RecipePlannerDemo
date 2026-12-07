@@ -5,18 +5,18 @@ import { fridgeAmount, recipeConflicts } from '../lib/preferences.ts'
 import { FridgeEditor } from './FridgeEditor.tsx'
 import { Card, Chip, MetaPills, PrimaryButton, RecipeHero, SectionTitle } from './ui.tsx'
 
-function MatchCard({ match, saved, onToggleSave }: { match: FridgeMatch; saved: boolean; onToggleSave: () => void }) {
+function MatchCard({ match, saved, onToggleSave, onOpen }: { match: FridgeMatch; saved: boolean; onToggleSave: () => void; onOpen: (r: Recipe) => void }) {
   const { recipe, have, short, missing } = match
   return (
     <div className="animate-pop overflow-hidden rounded-3xl bg-white shadow-lg shadow-berry/10">
       <div className="relative">
-        <RecipeHero recipe={recipe} size="sm" />
+        <button type="button" onClick={() => onOpen(recipe)} aria-label={`Open ${recipe.title}`} className="block w-full"><RecipeHero recipe={recipe} size="sm" /></button>
         {recipe.fromFridge && <span className="absolute left-2 top-2 rounded-full bg-sky px-2 py-0.5 text-xs font-bold text-white">🧊 Your recipe</span>}
         {recipe.mixedFrom && <span className="absolute left-2 top-2 rounded-full bg-ink px-2 py-0.5 text-xs font-bold text-white">✨ Remix</span>}
       </div>
       <div className="space-y-2 p-3">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-extrabold leading-tight">{recipe.title}</h3>
+          <h3 className="font-extrabold leading-tight"><button type="button" onClick={() => onOpen(recipe)} className="text-left hover:text-berry">{recipe.title}</button></h3>
           <button onClick={onToggleSave} title={saved ? 'Remove from saved meals' : 'Save for your week plan'}
             className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold transition ${saved ? 'bg-berry text-white' : 'bg-berry-soft text-berry hover:bg-berry hover:text-white'}`}>
             {saved ? '♥ Saved' : '♡ Save'}
@@ -112,7 +112,7 @@ function CreatePanel({ fridge, recipes, prefs, onCreate }: {
   )
 }
 
-export function FridgeStep({ prefs, setPrefs, catalog, recipes, matches, likedIds, onToggleSave, onCreate }: {
+export function FridgeStep({ prefs, setPrefs, catalog, recipes, matches, likedIds, onToggleSave, onCreate, onOpen }: {
   prefs: Preferences
   setPrefs: (p: Preferences) => void
   catalog: Ingredient[]
@@ -122,6 +122,7 @@ export function FridgeStep({ prefs, setPrefs, catalog, recipes, matches, likedId
   likedIds: string[]
   onToggleSave: (id: string) => void
   onCreate: (r: Recipe) => void
+  onOpen: (r: Recipe) => void
 }) {
   const byId = new Map(catalog.map((i) => [i.id, i]))
   // Only ingredients you actually have some of (an amount of 0 means you ran out)
@@ -131,7 +132,7 @@ export function FridgeStep({ prefs, setPrefs, catalog, recipes, matches, likedId
   const people = `${prefs.people} ${prefs.people === 1 ? 'person' : 'people'}`
   const grid = 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3'
   const card = (m: FridgeMatch) => (
-    <MatchCard key={m.recipe.id} match={m} saved={likedIds.includes(m.recipe.id)} onToggleSave={() => onToggleSave(m.recipe.id)} />
+    <MatchCard key={m.recipe.id} match={m} saved={likedIds.includes(m.recipe.id)} onToggleSave={() => onToggleSave(m.recipe.id)} onOpen={onOpen} />
   )
 
   return (

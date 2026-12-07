@@ -1,4 +1,4 @@
-import type { PlanDay, Preferences } from '../types.ts'
+import type { PlanDay, Preferences, Recipe } from '../types.ts'
 import { DAYS, ingredientUsage } from '../lib/planner.ts'
 import { Card, GhostButton, PrimaryButton, RecipeHero, SectionTitle } from './ui.tsx'
 
@@ -11,8 +11,8 @@ function Stat({ value, label, tone = 'text-berry' }: { value: number | string; l
   )
 }
 
-export function PlanStep({ plan, prefs, onRegenerate, onShopping }: {
-  plan: PlanDay[]; prefs: Preferences; onRegenerate: () => void; onShopping: () => void
+export function PlanStep({ plan, prefs, onRegenerate, onShopping, onOpen }: {
+  plan: PlanDay[]; prefs: Preferences; onRegenerate: () => void; onShopping: () => void; onOpen: (r: Recipe) => void
 }) {
   const usage = ingredientUsage(plan)
   const reused = usage.filter((u) => u.recipes.length > 1)
@@ -44,9 +44,9 @@ export function PlanStep({ plan, prefs, onRegenerate, onShopping }: {
               <div className="flex items-center justify-between bg-berry px-3 py-1.5 text-sm font-black text-white">
                 {p.day} {p.repeat && <span className="rounded-full bg-white/25 px-2 text-[10px]">♻ leftovers-style repeat</span>}
               </div>
-              <RecipeHero recipe={p.recipe} size="sm" />
+              <button type="button" onClick={() => onOpen(p.recipe)} aria-label={`Open ${p.recipe.title}`} className="block w-full"><RecipeHero recipe={p.recipe} size="sm" /></button>
               <div className="space-y-1.5 p-3">
-                <h3 className="text-sm font-extrabold leading-tight">{p.recipe.title}</h3>
+                <h3 className="text-sm font-extrabold leading-tight"><button type="button" onClick={() => onOpen(p.recipe)} className="text-left hover:text-berry">{p.recipe.title}</button></h3>
                 <p className="text-xs text-ink/60">⏱ {p.recipe.minutes} min · 👥 {prefs.people}</p>
                 <div className="flex flex-wrap gap-1">
                   {shared.map((s) => <span key={s.id} title={`${s.name} is used in other meals this week`} className="rounded-full bg-sky-soft px-1.5 text-xs">{s.emoji}</span>)}

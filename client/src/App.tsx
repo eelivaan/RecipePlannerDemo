@@ -12,6 +12,7 @@ import { SwipeDeck } from './components/SwipeDeck.tsx'
 import { SavedStep } from './components/SavedStep.tsx'
 import { PlanStep } from './components/PlanStep.tsx'
 import { ShoppingStep } from './components/ShoppingStep.tsx'
+import { RecipeModal } from './components/RecipeModal.tsx'
 
 const STEPS = [
   { id: 'prefs', label: 'Preferences', emoji: '⚙️' },
@@ -36,6 +37,7 @@ export default function App() {
   const [myRecipes, setMyRecipes] = usePersistentState<Recipe[]>('tastyly.mixes', [])
   const [planIds, setPlanIds] = usePersistentState<string[]>('tastyly.plan', [])
   const [checked, setChecked] = usePersistentState<string[]>('tastyly.checked', [])
+  const [openId, setOpenId] = useState<string | null>(null) // recipe shown in the details dialog
 
   useEffect(() => {
     recipeRepository.listRecipes().then(setRecipes).catch((e: Error) => setLoadError(e.message))
@@ -58,6 +60,9 @@ export default function App() {
   }, [planIds, byId])
   const shopping = useMemo(() => buildShoppingList(plan, prefs), [plan, prefs])
   const fridge = useMemo(() => fridgeMatches(all.filter((r) => isAllowed(r, prefs)), prefs), [all, prefs])
+  const openRecipe = openId ? byId.get(openId) : undefined
+  const open = (r: Recipe) => setOpenId(r.id)
+  const closeRecipe = useCallback(() => setOpenId(null), [])
   const cookNowCount = fridge.filter((m) => shoppingNeeds(m).length === 0).length
 
   const addMyRecipe = (r: Recipe) => { setMyRecipes((m) => [...m, r]); setLikedIds((ids) => [...ids, r.id]) }
@@ -121,24 +126,29 @@ export default function App() {
           )}
           {step === 'fridge' && (
             <FridgeStep prefs={prefs} setPrefs={setPrefs} catalog={catalog} recipes={recipes} matches={fridge}
-              likedIds={likedIds} onToggleSave={toggleLiked} onCreate={addMyRecipe} />
+              likedIds={likedIds} onToggleSave={toggleLiked} onCreate={addMyRecipe} onOpen={open} />
           )}
           {step === 'swipe' && (
             <SwipeDeck deck={deck} saved={saved} skippedCount={skippedIds.length}
               onLike={(r) => setLikedIds((ids) => (ids.includes(r.id) ? ids : [...ids, r.id]))}
               onSkip={(r) => setSkippedIds((ids) => (ids.includes(r.id) ? ids : [...ids, r.id]))}
               onResetSkipped={() => setSkippedIds([])}
-              onDone={() => setStep('saved')} />
+              onDone={() => setStep('saved')} onOpen={open} paused={!!openRecipe} />
           )}
           {step === 'saved' && (
             <SavedStep saved={saved}
               onRemove={(id) => setLikedIds((ids) => ids.filter((x) => x !== id))}
               onCreateMix={addMyRecipe}
-              onPlan={() => makePlan()} onBack={() => setStep('swipe')} />
+              onPlan={() => makePlan()} onBack={() => setStep('swipe')} onOpen={open} />
           )}
-          {step === 'plan' && <PlanStep plan={plan} prefs={prefs} onRegenerate={() => makePlan(1)} onShopping={() => setStep('shop')} />}
+          {step === 'plan' && <PlanStep plan={plan} prefs={prefs} onRegenerate={() => makePlan(1)} onShopping={() => setStep('shop')} onOpen={open} />}
           {step === 'shop' && <ShoppingStep items={shopping} checked={checked} setChecked={setChecked} onBack={() => setStep('plan')} />}
         </main>
+      )}
+
+      {openRecipe && (
+        <RecipeModal key={openRecipe.id} recipe={openRecipe} prefs={prefs} saved={likedIds.includes(openRecipe.id)}
+          onToggleSave={() => toggleLiked(openRecipe.id)} onClose={closeRecipe} />
       )}
     </div>
   )

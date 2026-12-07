@@ -5,7 +5,7 @@ import { MetaPills, RecipeHero } from './ui.tsx'
 
 const THRESHOLD = 110
 
-function SwipeCard({ recipe, saved, onSwipe, isTop }: { recipe: Recipe; saved: Recipe[]; onSwipe: (dir: 'left' | 'right') => void; isTop: boolean }) {
+function SwipeCard({ recipe, saved, onSwipe, isTop, paused }: { recipe: Recipe; saved: Recipe[]; onSwipe: (dir: 'left' | 'right') => void; isTop: boolean; paused: boolean }) {
   const [drag, setDrag] = useState({ x: 0, y: 0, active: false })
   const [leaving, setLeaving] = useState<null | 'left' | 'right'>(null)
   const start = useRef({ x: 0, y: 0 })
@@ -21,7 +21,7 @@ function SwipeCard({ recipe, saved, onSwipe, isTop }: { recipe: Recipe; saved: R
 
   // Keyboard + external button support
   useEffect(() => {
-    if (!isTop) return
+    if (!isTop || paused) return // arrow keys shouldn't swipe while a dialog is open
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') fly('right')
       if (e.key === 'ArrowLeft') fly('left')
@@ -30,7 +30,7 @@ function SwipeCard({ recipe, saved, onSwipe, isTop }: { recipe: Recipe; saved: R
     window.addEventListener('keydown', onKey)
     window.addEventListener('deck-swipe', onBtn)
     return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('deck-swipe', onBtn) }
-  }, [isTop, fly])
+  }, [isTop, paused, fly])
 
   const x = leaving ? (leaving === 'right' ? 600 : -600) : drag.x
   const style = {
@@ -81,8 +81,9 @@ function SwipeCard({ recipe, saved, onSwipe, isTop }: { recipe: Recipe; saved: R
   )
 }
 
-export function SwipeDeck({ deck, saved, onLike, onSkip, onDone, onResetSkipped, skippedCount }: {
+export function SwipeDeck({ deck, saved, onLike, onSkip, onDone, onResetSkipped, skippedCount, onOpen, paused }: {
   deck: Recipe[]; saved: Recipe[]; onLike: (r: Recipe) => void; onSkip: (r: Recipe) => void; onDone: () => void; onResetSkipped: () => void; skippedCount: number
+  onOpen: (r: Recipe) => void; paused: boolean
 }) {
   const top = deck[0]
   const handle = useCallback((dir: 'left' | 'right') => {
@@ -102,7 +103,7 @@ export function SwipeDeck({ deck, saved, onLike, onSkip, onDone, onResetSkipped,
             {skippedCount > 0 && <button className="text-sm font-bold text-berry underline" onClick={onResetSkipped}>Show the {skippedCount} skipped meals again</button>}
           </div>
         ) : (
-          deck.slice(0, 2).reverse().map((r) => <SwipeCard key={r.id} recipe={r} saved={saved} isTop={r.id === top.id} onSwipe={handle} />)
+          deck.slice(0, 2).reverse().map((r) => <SwipeCard key={r.id} recipe={r} saved={saved} isTop={r.id === top.id} paused={paused} onSwipe={handle} />)
         )}
       </div>
 
@@ -116,6 +117,7 @@ export function SwipeDeck({ deck, saved, onLike, onSkip, onDone, onResetSkipped,
             className="flex h-14 w-14 items-center justify-center rounded-full bg-sky text-xl text-white shadow-lg transition hover:scale-110 active:scale-95" title="Go to saved meals">🔖</button>
         </div>
       )}
+      {top && <button onClick={() => onOpen(top)} className="text-sm font-bold text-berry underline">📖 See the full recipe and listen to it</button>}
       <p className="text-xs text-ink/50">Drag the card, tap the buttons, or use ← / → keys · {deck.length} meals left · {saved.length} saved</p>
     </div>
   )

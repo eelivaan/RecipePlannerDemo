@@ -61,8 +61,8 @@ function MixPanel({ saved, onCreate }: { saved: Recipe[]; onCreate: (r: Recipe) 
   )
 }
 
-export function SavedStep({ saved, onRemove, onCreateMix, onPlan, onBack }: {
-  saved: Recipe[]; onRemove: (id: string) => void; onCreateMix: (r: Recipe) => void; onPlan: () => void; onBack: () => void
+export function SavedStep({ saved, onRemove, onCreateMix, onPlan, onBack, onOpen }: {
+  saved: Recipe[]; onRemove: (id: string) => void; onCreateMix: (r: Recipe) => void; onPlan: () => void; onBack: () => void; onOpen: (r: Recipe) => void
 }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
@@ -78,13 +78,13 @@ export function SavedStep({ saved, onRemove, onCreateMix, onPlan, onBack }: {
             {saved.map((r) => (
               <div key={r.id} className="animate-pop overflow-hidden rounded-3xl bg-white shadow-lg shadow-berry/10">
                 <div className="relative">
-                  <RecipeHero recipe={r} size="sm" />
+                  <button type="button" onClick={() => onOpen(r)} aria-label={`Open ${r.title}`} className="block w-full"><RecipeHero recipe={r} size="sm" /></button>
                   {r.mixedFrom && <span className="absolute left-2 top-2 rounded-full bg-ink px-2 py-0.5 text-xs font-bold text-white">✨ Remix</span>}
                   {r.fromFridge && <span className="absolute left-2 top-2 rounded-full bg-sky px-2 py-0.5 text-xs font-bold text-white">🧊 From fridge</span>}
                   <button onClick={() => onRemove(r.id)} aria-label="Remove" className="absolute right-2 top-2 h-7 w-7 rounded-full bg-white/90 text-sm shadow">✕</button>
                 </div>
                 <div className="space-y-2 p-3">
-                  <h3 className="font-extrabold leading-tight">{r.title}</h3>
+                  <h3 className="font-extrabold leading-tight"><button type="button" onClick={() => onOpen(r)} className="text-left hover:text-berry">{r.title}</button></h3>
                   <MetaPills recipe={r} />
                 </div>
               </div>

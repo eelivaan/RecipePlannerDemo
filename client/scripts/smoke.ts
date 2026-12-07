@@ -5,6 +5,7 @@ import { generatePlan, ingredientUsage } from '../src/lib/planner.ts'
 import { buildShoppingList } from '../src/lib/shopping.ts'
 import { defaultPicks, mixRecipes } from '../src/lib/mix.ts'
 import { checkRecipe, createFridgeRecipe, fridgeMatches, shoppingNeeds } from '../src/lib/fridge.ts'
+import { recipeSteps, speechParts } from '../src/lib/speech.ts'
 
 const prefs = { ...DEFAULT_PREFERENCES, diet: 'vegetarian' as const, allergies: ['peanuts' as const], atHome: ['spinach'] }
 const allowed = MOCK_RECIPES.filter((r) => isAllowed(r, prefs))
@@ -56,3 +57,13 @@ console.assert(own.ingredients.map((i) => i.role).join() === 'base,protein,veg',
 console.assert(own.ingredients.find((i) => i.id === 'eggs')?.qty === 2, 'created recipe never uses more than you have')
 console.assert(shoppingNeeds(checkRecipe(own, { ...DEFAULT_PREFERENCES, atHome: ['eggs', 'spinach', 'rice'], atHomeQty: { eggs: 2 } })).length === 0, 'created recipe is cookable from the fridge')
 console.assert(isAllowed(own, prefs), 'created recipe passes the vegetarian prefs')
+
+// Read aloud: what gets spoken, and steps for recipes that don't have their own
+const pasta = MOCK_RECIPES.find((r) => r.id === 'creamy-tomato-pasta')!
+const spoken = speechParts(pasta, 4)
+console.log(`\nSpoken intro: ${spoken[0]}\n${spoken[1]}`)
+console.assert(MOCK_RECIPES.every((r) => (r.steps?.length ?? 0) >= 3), 'every mock recipe has steps')
+console.assert(spoken.length === 1 + pasta.steps!.length && spoken[0].includes('400 grams of spaghetti') && spoken[0].includes('For 4 people'), 'ingredients scaled to people and spoken in words')
+console.assert(spoken[0].includes('1 can of chickpeas') === false && speechParts(MOCK_RECIPES[1], 2)[0].includes('1 can of chickpeas'), 'units read naturally')
+console.log(`Generated steps for the remix: ${recipeSteps(mix).join(' | ')}`)
+console.assert(recipeSteps(mix).length >= 3 && recipeSteps(own).at(-1)!.startsWith('Taste'), 'remixes and fridge recipes get generated steps')

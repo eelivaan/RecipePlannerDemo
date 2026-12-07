@@ -43,6 +43,8 @@ export interface Recipe {
   author: string
   rating: number
   ingredients: RecipeIngredient[]
+  /** Cooking instructions, in order. Optional: remixes and fridge recipes get a generated guide. */
+  steps?: string[]
   /** Set when the user created this recipe by mixing two others */
   mixedFrom?: [string, string]
   /** Set when the user built this recipe from their fridge ingredients */
