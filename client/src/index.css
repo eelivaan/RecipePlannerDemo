@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --color-berry: #ff2e7e;
+  --color-berry-dark: #e0186a;
+  --color-berry-soft: #ffe3ef;
+  --color-sky: #2ec5e6;
+  --color-sky-soft: #dff7fd;
+  --color-ink: #1d1530;
+  --font-sans: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  color: var(--color-ink);
+  background:
+    radial-gradient(circle at 0% 0%, #ffd6e8 0, transparent 40%),
+    radial-gradient(circle at 100% 100%, #c9f3fc 0, transparent 45%),
+    #fff7fb;
+  background-attachment: fixed;
+}
+
+.swipe-card { touch-action: none; user-select: none; }
+@keyframes pop { 0% { transform: scale(.85); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+.animate-pop { animation: pop .25s ease-out; }

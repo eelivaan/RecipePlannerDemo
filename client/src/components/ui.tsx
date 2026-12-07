@@ -1,0 +1,77 @@
+import type { ReactNode } from 'react'
+import type { Cuisine, Recipe } from '../types.ts'
+
+export function Chip({ active, onClick, children, tone = 'berry', title }: {
+  active?: boolean; onClick?: () => void; children: ReactNode; tone?: 'berry' | 'sky' | 'red'; title?: string
+}) {
+  const on = { berry: 'bg-berry text-white shadow-md shadow-berry/30', sky: 'bg-sky text-white shadow-md shadow-sky/30', red: 'bg-rose-600 text-white' }[tone]
+  return (
+    <button type="button" title={title} onClick={onClick}
+      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition active:scale-95 ${
+        active ? on : 'bg-white/90 text-ink ring-1 ring-berry/15 hover:bg-berry-soft'}`}>
+      {children}
+    </button>
+  )
+}
+
+export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`rounded-3xl bg-white/90 p-5 shadow-xl shadow-berry/10 ring-1 ring-white backdrop-blur ${className}`}>{children}</div>
+}
+
+export function SectionTitle({ children, hint }: { children: ReactNode; hint?: ReactNode }) {
+  return (
+    <div className="mb-3">
+      <h3 className="text-lg font-extrabold">{children}</h3>
+      {hint && <p className="text-sm text-ink/60">{hint}</p>}
+    </div>
+  )
+}
+
+export function PrimaryButton({ children, onClick, disabled }: { children: ReactNode; onClick?: () => void; disabled?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled}
+      className="rounded-full bg-berry px-6 py-3 font-extrabold text-white shadow-lg shadow-berry/30 transition hover:bg-berry-dark active:scale-95 disabled:cursor-not-allowed disabled:opacity-40">
+      {children}
+    </button>
+  )
+}
+
+export function GhostButton({ children, onClick }: { children: ReactNode; onClick?: () => void }) {
+  return (
+    <button type="button" onClick={onClick}
+      className="rounded-full bg-white px-4 py-2 text-sm font-bold text-ink ring-1 ring-berry/20 transition hover:bg-berry-soft active:scale-95">
+      {children}
+    </button>
+  )
+}
+
+const GRADIENT: Record<Cuisine, string> = {
+  Italian: 'from-rose-200 via-orange-100 to-amber-100',
+  Asian: 'from-amber-100 via-orange-100 to-red-200',
+  Mexican: 'from-lime-100 via-yellow-100 to-amber-200',
+  Mediterranean: 'from-sky-100 via-cyan-100 to-teal-200',
+  Indian: 'from-orange-100 via-amber-100 to-yellow-200',
+  Nordic: 'from-blue-100 via-sky-100 to-indigo-200',
+}
+
+/** Visual for a recipe: photo if the DB provides one, otherwise emoji on a cuisine gradient. */
+export function RecipeHero({ recipe, size = 'lg' }: { recipe: Recipe; size?: 'lg' | 'sm' }) {
+  const h = size === 'lg' ? 'h-56 text-8xl' : 'h-24 text-4xl'
+  if (recipe.imageUrl) return <img src={recipe.imageUrl} alt={recipe.title} className={`${h} w-full object-cover`} draggable={false} />
+  return (
+    <div className={`${h} flex w-full items-center justify-center bg-gradient-to-br ${GRADIENT[recipe.cuisine]}`}>
+      <span className="drop-shadow-xl">{recipe.emoji}</span>
+    </div>
+  )
+}
+
+export function MetaPills({ recipe }: { recipe: Recipe }) {
+  return (
+    <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
+      <span className="rounded-full bg-berry-soft px-2.5 py-1">⏱ {recipe.minutes} min</span>
+      <span className="rounded-full bg-berry-soft px-2.5 py-1">🍴 {recipe.difficulty}</span>
+      <span className="rounded-full bg-berry-soft px-2.5 py-1">⭐ {recipe.rating}</span>
+      <span className="rounded-full bg-sky-soft px-2.5 py-1">{recipe.cuisine}</span>
+    </div>
+  )
+}
