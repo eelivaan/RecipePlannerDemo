@@ -99,7 +99,9 @@ export default function App() {
     <div className="mx-auto max-w-6xl px-4 pb-16">
       <header className="flex flex-wrap items-center justify-between gap-3 py-5">
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-berry text-2xl shadow-lg shadow-berry/30">👩‍🍳</span>
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-lg shadow-berry/20 ring-2 ring-berry-soft">
+            <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="h-12 w-12" />
+          </span>
           <div>
             <h1 className="text-3xl font-black italic tracking-tight text-berry">Tastyly</h1>
             <p className="text-xs font-semibold text-ink/60">Swipe meals you love → get a week of dinners + one smart shopping list</p>
