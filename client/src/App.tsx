@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Preferences, Recipe } from './types.ts'
 import { dataSourceLabel, recipeRepository } from './api/recipeRepository.ts'
 import { usePersistentState } from './hooks/usePersistentState.ts'
+import { useCart } from './hooks/useCart.ts'
 import { DEFAULT_PREFERENCES, ingredientCatalog, isAllowed, sortDeck } from './lib/preferences.ts'
 import { generatePlan } from './lib/planner.ts'
 import { buildShoppingList } from './lib/shopping.ts'
@@ -13,6 +14,7 @@ import { SavedStep } from './components/SavedStep.tsx'
 import { PlanStep } from './components/PlanStep.tsx'
 import { ShoppingStep } from './components/ShoppingStep.tsx'
 import { RecipeModal } from './components/RecipeModal.tsx'
+import { CartPanel } from './components/CartPanel.tsx'
 
 const STEPS = [
   { id: 'prefs', label: 'Preferences', emoji: '⚙️' },
@@ -38,6 +40,7 @@ export default function App() {
   const [planIds, setPlanIds] = usePersistentState<string[]>('tastyly.plan', [])
   const [checked, setChecked] = usePersistentState<string[]>('tastyly.checked', [])
   const [openId, setOpenId] = useState<string | null>(null) // recipe shown in the details dialog
+  const cart = useCart()
 
   useEffect(() => {
     recipeRepository.listRecipes().then(setRecipes).catch((e: Error) => setLoadError(e.message))
@@ -95,6 +98,9 @@ export default function App() {
           </div>
         </div>
         <div className="flex items-center gap-2 text-xs">
+          <button onClick={cart.open} className="rounded-full bg-sky px-3 py-1 font-bold text-white shadow-md shadow-sky/30 transition hover:brightness-95">
+            🛒 {cart.connected ? `Cart · ${cart.items.length}` : 'Connect cart'}
+          </button>
           <span className="rounded-full bg-white/80 px-3 py-1 font-semibold text-ink/60 ring-1 ring-berry/10">📦 {dataSourceLabel}</span>
           <button onClick={reset} className="rounded-full bg-white/80 px-3 py-1 font-semibold text-ink/60 ring-1 ring-berry/10 hover:text-berry">↺ Start over</button>
         </div>
@@ -126,14 +132,14 @@ export default function App() {
           )}
           {step === 'fridge' && (
             <FridgeStep prefs={prefs} setPrefs={setPrefs} catalog={catalog} recipes={recipes} matches={fridge}
-              likedIds={likedIds} onToggleSave={toggleLiked} onCreate={addMyRecipe} onOpen={open} />
+              likedIds={likedIds} onToggleSave={toggleLiked} onCreate={addMyRecipe} onOpen={open} onAddToCart={cart.add} />
           )}
           {step === 'swipe' && (
             <SwipeDeck deck={deck} saved={saved} skippedCount={skippedIds.length}
               onLike={(r) => setLikedIds((ids) => (ids.includes(r.id) ? ids : [...ids, r.id]))}
               onSkip={(r) => setSkippedIds((ids) => (ids.includes(r.id) ? ids : [...ids, r.id]))}
               onResetSkipped={() => setSkippedIds([])}
-              onDone={() => setStep('saved')} onOpen={open} paused={!!openRecipe} />
+              onDone={() => setStep('saved')} onOpen={open} paused={!!openRecipe || cart.isOpen} />
           )}
           {step === 'saved' && (
             <SavedStep saved={saved}
@@ -142,13 +148,19 @@ export default function App() {
               onPlan={() => makePlan()} onBack={() => setStep('swipe')} onOpen={open} />
           )}
           {step === 'plan' && <PlanStep plan={plan} prefs={prefs} onRegenerate={() => makePlan(1)} onShopping={() => setStep('shop')} onOpen={open} />}
-          {step === 'shop' && <ShoppingStep items={shopping} checked={checked} setChecked={setChecked} onBack={() => setStep('plan')} />}
+          {step === 'shop' && <ShoppingStep items={shopping} checked={checked} setChecked={setChecked} onBack={() => setStep('plan')} onAddToCart={cart.add} />}
         </main>
       )}
 
       {openRecipe && (
         <RecipeModal key={openRecipe.id} recipe={openRecipe} prefs={prefs} saved={likedIds.includes(openRecipe.id)}
-          onToggleSave={() => toggleLiked(openRecipe.id)} onClose={closeRecipe} />
+          onToggleSave={() => toggleLiked(openRecipe.id)} onClose={closeRecipe} onAddToCart={cart.add} />
+      )}
+      {cart.isOpen && <CartPanel cart={cart} />}
+      {cart.notice && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[60] flex justify-center px-4">
+          <div role="status" className="animate-pop rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white shadow-xl">{cart.notice}</div>
+        </div>
       )}
     </div>
   )

@@ -1,5 +1,6 @@
-import type { Preferences, Recipe } from '../types.ts'
-import { checkRecipe, type FridgeLine } from '../lib/fridge.ts'
+import type { CartItem, Preferences, Recipe } from '../types.ts'
+import { checkRecipe, shoppingNeeds, type FridgeLine } from '../lib/fridge.ts'
+import { cartItemsFor } from '../lib/cart.ts'
 import { recipeSteps, scaledQty, speechParts } from '../lib/speech.ts'
 import { useSpeech } from '../hooks/useSpeech.ts'
 import { MetaPills, Modal, RecipeHero } from './ui.tsx'
@@ -41,8 +42,8 @@ function FridgeBadge({ line }: { line: FridgeLine & { kind: 'have' | 'short' | '
   return <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-700">to buy</span>
 }
 
-export function RecipeModal({ recipe, prefs, saved, onToggleSave, onClose }: {
-  recipe: Recipe; prefs: Preferences; saved: boolean; onToggleSave: () => void; onClose: () => void
+export function RecipeModal({ recipe, prefs, saved, onToggleSave, onClose, onAddToCart }: {
+  recipe: Recipe; prefs: Preferences; saved: boolean; onToggleSave: () => void; onClose: () => void; onAddToCart: (items: CartItem[]) => void
 }) {
   const speech = useSpeech()
   const steps = recipeSteps(recipe)
@@ -52,6 +53,7 @@ export function RecipeModal({ recipe, prefs, saved, onToggleSave, onClose }: {
     (['have', 'short', 'missing'] as const).flatMap((kind) => fridge[kind].map((l) => [l.ingredient.id, { ...l, kind }] as const)),
   )
   const showFridge = prefs.atHome.length > 0
+  const needs = shoppingNeeds(fridge)
   const active = 'bg-sky-soft ring-2 ring-sky'
 
   return (
@@ -94,6 +96,11 @@ export function RecipeModal({ recipe, prefs, saved, onToggleSave, onClose }: {
               )
             })}
           </ul>
+          {needs.length > 0 && (
+            <button onClick={() => onAddToCart(cartItemsFor(needs))} className="mt-3 rounded-full bg-sky px-4 py-1.5 text-sm font-extrabold text-white shadow-md shadow-sky/30 transition hover:brightness-95 active:scale-95">
+              🛒 Add {needs.length} {showFridge ? 'missing ' : ''}ingredient{needs.length === 1 ? '' : 's'} to cart
+            </button>
+          )}
         </section>
 
         <section>

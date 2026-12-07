@@ -84,3 +84,12 @@ export interface ShoppingItem {
   /** What's left to buy after using the fridge */
   buy: number
 }
+
+/** A line in the user's grocery-store cart */
+export interface CartItem {
+  ingredientId: string
+  name: string
+  emoji: string
+  unit: string
+  qty: number
+}

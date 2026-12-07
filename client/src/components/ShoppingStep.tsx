@@ -1,16 +1,19 @@
 import { useState } from 'react'
-import type { ShoppingItem } from '../types.ts'
+import type { CartItem, ShoppingItem } from '../types.ts'
+import { toCartItem } from '../lib/cart.ts'
 import { AISLE_ORDER } from '../lib/shopping.ts'
 import { Card, GhostButton, SectionTitle } from './ui.tsx'
 
-export function ShoppingStep({ items, checked, setChecked, onBack }: {
-  items: ShoppingItem[]; checked: string[]; setChecked: (ids: string[]) => void; onBack: () => void
+export function ShoppingStep({ items, checked, setChecked, onBack, onAddToCart }: {
+  items: ShoppingItem[]; checked: string[]; setChecked: (ids: string[]) => void; onBack: () => void; onAddToCart: (items: CartItem[]) => void
 }) {
   const [copied, setCopied] = useState(false)
   const toBuy = items.filter((i) => !i.haveAtHome && !i.ingredient.pantry)
   const staples = items.filter((i) => i.ingredient.pantry && !i.haveAtHome)
   const atHome = items.filter((i) => i.haveAtHome)
   const multi = toBuy.filter((i) => i.usedIn.length > 1).length
+  // Ticked-off items are already in the basket, so only send the rest
+  const toSend = toBuy.filter((i) => !checked.includes(i.ingredient.id))
 
   const copy = async () => {
     const text = AISLE_ORDER.flatMap((aisle) => {
@@ -34,6 +37,11 @@ export function ShoppingStep({ items, checked, setChecked, onBack }: {
           <div className="flex gap-2">
             <GhostButton onClick={onBack}>← Plan</GhostButton>
             <GhostButton onClick={copy}>{copied ? '✔ Copied' : '📋 Copy list'}</GhostButton>
+            {toSend.length > 0 && (
+              <button onClick={() => onAddToCart(toSend.map((i) => toCartItem(i.ingredient, i.buy)))} className="rounded-full bg-sky px-4 py-2 text-sm font-extrabold text-white shadow-md shadow-sky/30 transition hover:brightness-95 active:scale-95">
+                🛒 Send {toSend.length} to cart
+              </button>
+            )}
           </div>
         </div>
         <div className="space-y-5">
@@ -93,8 +101,8 @@ export function FutureCard() {
       <h3 className="text-lg font-black">🚀 Coming in future versions</h3>
       <ul className="mt-3 space-y-2.5 text-sm text-white/85">
         <li><b className="text-white">🧠 Learns from your swipes.</b> Every like and skip teaches it your taste, so the deck gets smarter each week.</li>
-        <li><b className="text-white">🧊 Tracks what's at home.</b> A live fridge and pantry, expiry reminders, and plans that use up leftovers first.</li>
-        <li><b className="text-white">🛒 Connects to supermarkets.</b> Send the list to your grocery app in one tap, with real prices, pack sizes and deals.</li>
+        <li><b className="text-white">🧊 Smarter fridge.</b> Expiry reminders, and plans that use up what's about to go off first.</li>
+        <li><b className="text-white">🛒 Real supermarket carts.</b> Live prices, pack sizes and deals from your store.</li>
       </ul>
     </div>
   )

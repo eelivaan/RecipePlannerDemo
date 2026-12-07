@@ -34,7 +34,7 @@ export function FridgeEditor({ catalog, fridge, onChange }: {
                 <span className={`flex-1 font-semibold ${qty === 0 ? 'text-ink/40 line-through' : ''}`}>{ing.name}</span>
                 <input type="number" min={0} step="any" inputMode="decimal" value={qty ?? ''} placeholder="amount"
                   aria-label={`How much ${ing.name} you have, in ${ing.unit}`} onChange={(e) => setQty(id, e.target.value)}
-                  className="w-20 rounded-full bg-white px-3 py-1 text-right outline-none ring-sky/50 focus:ring-2" />
+                  className="w-24 rounded-full bg-white px-3 py-1 text-right outline-none ring-sky/50 focus:ring-2" />
                 <span className="w-12 text-xs text-ink/50">{ing.unit}</span>
                 <button type="button" onClick={() => setItems(fridge.atHome.filter((x) => x !== id))} aria-label={`Remove ${ing.name}`}
                   className="h-6 w-6 rounded-full text-ink/40 transition hover:bg-white hover:text-rose-600">✕</button>

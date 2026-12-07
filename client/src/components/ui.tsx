@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import type { Cuisine, Recipe } from '../types.ts'
 
 export function Chip({ active, onClick, children, tone = 'berry', title }: {
@@ -76,17 +76,24 @@ export function MetaPills({ recipe }: { recipe: Recipe }) {
   )
 }
 
-/** Centered dialog (a bottom sheet on phones). Closes on Escape or a click outside. */
+/** Centered dialog (a bottom sheet on phones). Closes on Escape (topmost dialog only) or a click outside. */
 export function Modal({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+  const self = useRef<HTMLDivElement>(null)
+  const close = useRef(onClose)
+  useEffect(() => { close.current = onClose })
+  // Registered once: re-registering on every render could drop the key press mid-dispatch
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    const onKey = (e: KeyboardEvent) => {
+      const topmost = [...document.querySelectorAll('[role=dialog]')].at(-1)
+      if (e.key === 'Escape' && topmost === self.current) close.current()
+    }
     window.addEventListener('keydown', onKey)
     const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden' // keep the page behind from scrolling
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = overflow }
-  }, [onClose])
+  }, [])
   return (
-    <div role="dialog" aria-modal="true" aria-label={label} onClick={onClose}
+    <div ref={self} role="dialog" aria-modal="true" aria-label={label} onClick={onClose}
       className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-4">
       <div onClick={(e) => e.stopPropagation()}
         className="animate-pop max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-[2rem] bg-white shadow-2xl sm:rounded-[2rem]">

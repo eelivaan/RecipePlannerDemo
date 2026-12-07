@@ -6,6 +6,7 @@ import { buildShoppingList } from '../src/lib/shopping.ts'
 import { defaultPicks, mixRecipes } from '../src/lib/mix.ts'
 import { checkRecipe, createFridgeRecipe, fridgeMatches, shoppingNeeds } from '../src/lib/fridge.ts'
 import { recipeSteps, speechParts } from '../src/lib/speech.ts'
+import { cartItemsFor, mergeCartItems, toCartItem } from '../src/lib/cart.ts'
 
 const prefs = { ...DEFAULT_PREFERENCES, diet: 'vegetarian' as const, allergies: ['peanuts' as const], atHome: ['spinach'] }
 const allowed = MOCK_RECIPES.filter((r) => isAllowed(r, prefs))
@@ -67,3 +68,10 @@ console.assert(spoken.length === 1 + pasta.steps!.length && spoken[0].includes('
 console.assert(spoken[0].includes('1 can of chickpeas') === false && speechParts(MOCK_RECIPES[1], 2)[0].includes('1 can of chickpeas'), 'units read naturally')
 console.log(`Generated steps for the remix: ${recipeSteps(mix).join(' | ')}`)
 console.assert(recipeSteps(mix).length >= 3 && recipeSteps(own).at(-1)!.startsWith('Taste'), 'remixes and fridge recipes get generated steps')
+
+// Cart: adding the same ingredient twice sums the amounts
+const eggsItem = toCartItem(INGREDIENT_CATALOG.find((i) => i.id === 'eggs')!, 3)
+const cartAfter = mergeCartItems(mergeCartItems([], [eggsItem]), [eggsItem, toCartItem(INGREDIENT_CATALOG.find((i) => i.id === 'garlic')!, 2)])
+console.log(`\nCart: ${cartAfter.map((i) => `${i.name} ${i.qty} ${i.unit}`).join(', ')}`)
+console.assert(cartAfter.length === 2 && cartAfter[0].qty === 6, 'merges quantities')
+console.assert(cartItemsFor(shoppingNeeds(frittata))[0]?.qty === 3, 'cart gets only what the fridge is short of')
