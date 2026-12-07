@@ -5,7 +5,7 @@ import { usePersistentState } from './hooks/usePersistentState.ts'
 import { DEFAULT_PREFERENCES, ingredientCatalog, isAllowed, sortDeck } from './lib/preferences.ts'
 import { generatePlan } from './lib/planner.ts'
 import { buildShoppingList } from './lib/shopping.ts'
-import { fridgeMatches } from './lib/fridge.ts'
+import { fridgeMatches, shoppingNeeds } from './lib/fridge.ts'
 import { PreferencesStep } from './components/PreferencesStep.tsx'
 import { FridgeStep } from './components/FridgeStep.tsx'
 import { SwipeDeck } from './components/SwipeDeck.tsx'
@@ -27,7 +27,9 @@ export default function App() {
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
   const [step, setStep] = usePersistentState<Step>('tastyly.step', 'prefs')
-  const [prefs, setPrefs] = usePersistentState<Preferences>('tastyly.prefs', DEFAULT_PREFERENCES)
+  const [storedPrefs, setPrefs] = usePersistentState<Preferences>('tastyly.prefs', DEFAULT_PREFERENCES)
+  // Saves from older versions lack newer fields (like fridge amounts), so fill those in from the defaults
+  const prefs = useMemo(() => ({ ...DEFAULT_PREFERENCES, ...storedPrefs }), [storedPrefs])
   const [likedIds, setLikedIds] = usePersistentState<string[]>('tastyly.liked', [])
   const [skippedIds, setSkippedIds] = usePersistentState<string[]>('tastyly.skipped', [])
   // Recipes the user made: remixes and fridge creations (storage key predates fridge recipes)
@@ -55,8 +57,8 @@ export default function App() {
     return recipesInPlan.map((recipe, i) => ({ day: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i], recipe, repeat: recipesInPlan.slice(0, i).some((r) => r.id === recipe.id) }))
   }, [planIds, byId])
   const shopping = useMemo(() => buildShoppingList(plan, prefs), [plan, prefs])
-  const fridge = useMemo(() => fridgeMatches(all.filter((r) => isAllowed(r, prefs)), prefs.atHome), [all, prefs])
-  const cookNowCount = fridge.filter((m) => m.missing.length === 0).length
+  const fridge = useMemo(() => fridgeMatches(all.filter((r) => isAllowed(r, prefs)), prefs), [all, prefs])
+  const cookNowCount = fridge.filter((m) => shoppingNeeds(m).length === 0).length
 
   const addMyRecipe = (r: Recipe) => { setMyRecipes((m) => [...m, r]); setLikedIds((ids) => [...ids, r.id]) }
   const toggleLiked = (id: string) => setLikedIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))

@@ -1,38 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import type { Ingredient, Preferences } from '../types.ts'
 import { ALLERGENS, CUISINES, DIETS } from '../lib/preferences.ts'
 import { Card, Chip, PrimaryButton, SectionTitle } from './ui.tsx'
+import { IngredientPicker } from './IngredientPicker.tsx'
+import { FridgeEditor } from './FridgeEditor.tsx'
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
-
-export function IngredientPicker({ catalog, selected, onChange, tone, placeholder }: {
-  catalog: Ingredient[]; selected: string[]; onChange: (ids: string[]) => void; tone: 'berry' | 'sky' | 'red'; placeholder: string
-}) {
-  const [q, setQ] = useState('')
-  const matches = useMemo(
-    () => catalog.filter((i) => !selected.includes(i.id) && i.name.toLowerCase().includes(q.toLowerCase())).slice(0, q ? 12 : 8),
-    [catalog, selected, q],
-  )
-  const byId = new Map(catalog.map((i) => [i.id, i]))
-  return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap gap-1.5">
-        {selected.map((id) => (
-          <Chip key={id} active tone={tone} onClick={() => onChange(selected.filter((x) => x !== id))} title="Remove">
-            {byId.get(id)?.emoji} {byId.get(id)?.name ?? id} ✕
-          </Chip>
-        ))}
-      </div>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder}
-        className="w-full rounded-full bg-berry-soft/60 px-4 py-2 text-sm outline-none ring-berry/40 focus:ring-2" />
-      <div className="flex flex-wrap gap-1.5">
-        {matches.map((i) => (
-          <Chip key={i.id} onClick={() => { onChange([...selected, i.id]); setQ('') }}>+ {i.emoji} {i.name}</Chip>
-        ))}
-      </div>
-    </div>
-  )
-}
 
 export function PreferencesStep({ prefs, setPrefs, catalog, matchCount, total, onNext }: {
   prefs: Preferences; setPrefs: (p: Preferences) => void; catalog: Ingredient[]; matchCount: number; total: number; onNext: () => void
@@ -85,8 +58,8 @@ export function PreferencesStep({ prefs, setPrefs, catalog, matchCount, total, o
         <IngredientPicker catalog={catalog} selected={prefs.dislikes} onChange={(v) => set('dislikes', v)} tone="berry" placeholder="Search ingredients… (e.g. mushrooms)" />
 
         <div className="mt-6">
-          <SectionTitle hint="The planner uses these up first, and they're left off your shopping list.">🧊 Already in my fridge</SectionTitle>
-          <IngredientPicker catalog={catalog} selected={prefs.atHome} onChange={(v) => set('atHome', v)} tone="sky" placeholder="Search ingredients… (e.g. spinach)" />
+          <SectionTitle hint="The planner uses these up first, and your shopping list only asks for what's missing.">🧊 Already in my fridge</SectionTitle>
+          <FridgeEditor catalog={catalog} fridge={prefs} onChange={(atHome, atHomeQty) => setPrefs({ ...prefs, atHome, atHomeQty })} />
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-4">

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import type { Ingredient, Preferences, Recipe } from '../types.ts'
-import { createFridgeRecipe, defaultFridgeName, estimateMinutes, type FridgeMatch } from '../lib/fridge.ts'
-import { recipeConflicts } from '../lib/preferences.ts'
-import { IngredientPicker } from './PreferencesStep.tsx'
+import { createFridgeRecipe, defaultFridgeName, estimateMinutes, shoppingNeeds, type FridgeMatch } from '../lib/fridge.ts'
+import { fridgeAmount, recipeConflicts } from '../lib/preferences.ts'
+import { FridgeEditor } from './FridgeEditor.tsx'
 import { Card, Chip, MetaPills, PrimaryButton, RecipeHero, SectionTitle } from './ui.tsx'
 
 function MatchCard({ match, saved, onToggleSave }: { match: FridgeMatch; saved: boolean; onToggleSave: () => void }) {
-  const { recipe, have, missing } = match
+  const { recipe, have, short, missing } = match
   return (
     <div className="animate-pop overflow-hidden rounded-3xl bg-white shadow-lg shadow-berry/10">
       <div className="relative">
@@ -24,8 +24,13 @@ function MatchCard({ match, saved, onToggleSave }: { match: FridgeMatch; saved: 
         </div>
         <MetaPills recipe={recipe} />
         <div className="flex flex-wrap gap-1 text-xs">
-          {have.map((i) => <span key={i.id} className="rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-800">✓ {i.emoji} {i.name}</span>)}
-          {missing.map((i) => <span key={i.id} title="Not in your fridge" className="rounded-full bg-rose-100 px-2 py-0.5 font-semibold text-rose-700">+ {i.emoji} {i.name}</span>)}
+          {have.map(({ ingredient: i }) => <span key={i.id} className="rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-800">✓ {i.emoji} {i.name}</span>)}
+          {short.map(({ ingredient: i, have: got, need, toBuy }) => (
+            <span key={i.id} title={`You have ${got} ${i.unit}, the recipe needs ${need} ${i.unit}`} className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
+              {i.emoji} {i.name} +{toBuy} {i.unit}
+            </span>
+          ))}
+          {missing.map(({ ingredient: i }) => <span key={i.id} title="Not in your fridge" className="rounded-full bg-rose-100 px-2 py-0.5 font-semibold text-rose-700">+ {i.emoji} {i.name}</span>)}
         </div>
       </div>
     </div>
@@ -45,7 +50,9 @@ function CreatePanel({ fridge, recipes, prefs, onCreate }: {
   // Only ingredients still in the fridge count, so removing one above drops it here too
   const chosen = fridge.filter((i) => picked.includes(i.id))
   const autoMinutes = Math.min(estimateMinutes(chosen.length), prefs.maxMinutes)
-  const preview = chosen.length >= 2 ? createFridgeRecipe(chosen, recipes, { title, minutes: minutes ?? autoMinutes }) : null
+  const preview = chosen.length >= 2
+    ? createFridgeRecipe(chosen, recipes, { title, minutes: minutes ?? autoMinutes, servings: prefs.people, have: prefs.atHomeQty })
+    : null
   const conflicts = preview ? recipeConflicts(preview, prefs) : []
   const allPicked = chosen.length === fridge.length
 
@@ -92,7 +99,7 @@ function CreatePanel({ fridge, recipes, prefs, onCreate }: {
                 </li>
               ))}
             </ul>
-            <p className="mt-1.5 text-xs text-ink/50">Amounts for 2 servings, based on how other recipes use each ingredient.</p>
+            <p className="mt-1.5 text-xs text-ink/50">Amounts for {prefs.people} {prefs.people === 1 ? 'person' : 'people'}, based on how other recipes use each ingredient and never more than you have.</p>
           </div>
           {conflicts.length > 0 && <p className="text-sm text-rose-600">Doesn't fit your preferences: {conflicts.join('; ')}.</p>}
           <PrimaryButton onClick={save} disabled={conflicts.length > 0}>✨ Save recipe</PrimaryButton>
@@ -117,9 +124,11 @@ export function FridgeStep({ prefs, setPrefs, catalog, recipes, matches, likedId
   onCreate: (r: Recipe) => void
 }) {
   const byId = new Map(catalog.map((i) => [i.id, i]))
-  const fridge = prefs.atHome.map((id) => byId.get(id)).filter((i): i is Ingredient => !!i)
-  const cookNow = matches.filter((m) => m.missing.length === 0)
-  const almost = matches.filter((m) => m.missing.length > 0 && m.missing.length <= 2)
+  // Only ingredients you actually have some of (an amount of 0 means you ran out)
+  const fridge = prefs.atHome.map((id) => byId.get(id)).filter((i): i is Ingredient => !!i && fridgeAmount(prefs, i.id) > 0)
+  const cookNow = matches.filter((m) => shoppingNeeds(m).length === 0)
+  const almost = matches.filter((m) => shoppingNeeds(m).length > 0 && shoppingNeeds(m).length <= 2)
+  const people = `${prefs.people} ${prefs.people === 1 ? 'person' : 'people'}`
   const grid = 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3'
   const card = (m: FridgeMatch) => (
     <MatchCard key={m.recipe.id} match={m} saved={likedIds.includes(m.recipe.id)} onToggleSave={() => onToggleSave(m.recipe.id)} />
@@ -130,8 +139,7 @@ export function FridgeStep({ prefs, setPrefs, catalog, recipes, matches, likedId
       <div className="space-y-4">
         <Card>
           <SectionTitle hint="The same list as in Preferences. Oil, salt and spices are assumed.">🧊 What's in my fridge</SectionTitle>
-          <IngredientPicker catalog={catalog} selected={prefs.atHome} onChange={(v) => setPrefs({ ...prefs, atHome: v })}
-            tone="sky" placeholder="Search ingredients… (e.g. eggs)" />
+          <FridgeEditor catalog={catalog} fridge={prefs} onChange={(atHome, atHomeQty) => setPrefs({ ...prefs, atHome, atHomeQty })} />
         </Card>
         <Card>
           <SectionTitle hint="Pick ingredients from your fridge and we'll turn them into a recipe.">✨ Create from my fridge</SectionTitle>
@@ -142,8 +150,8 @@ export function FridgeStep({ prefs, setPrefs, catalog, recipes, matches, likedId
       <div className="space-y-6">
         <section>
           <h2 className="text-xl font-black">✅ Cook now ({cookNow.length})</h2>
-          <p className="mb-3 text-sm text-ink/60">Uses only what's in your fridge, plus pantry staples.</p>
-          {fridge.length === 0 ? (
+          <p className="mb-3 text-sm text-ink/60">Enough for {people} using only your fridge, plus pantry staples.</p>
+          {prefs.atHome.length === 0 ? (
             <Card className="text-center"><span className="text-5xl">🧊</span><p className="mt-2 text-ink/60">Add what's in your fridge to see what you can cook right now.</p></Card>
           ) : cookNow.length === 0 ? (
             <Card className="text-center text-sm text-ink/60">Nothing you can make with only these yet. Add more ingredients, check the near misses below, or create your own recipe.</Card>
@@ -155,7 +163,7 @@ export function FridgeStep({ prefs, setPrefs, catalog, recipes, matches, likedId
         {almost.length > 0 && (
           <section>
             <h2 className="text-xl font-black">🛒 Almost there ({almost.length})</h2>
-            <p className="mb-3 text-sm text-ink/60">Missing just one or two ingredients, shown in red.</p>
+            <p className="mb-3 text-sm text-ink/60">Just one or two things to buy: missing ones in red, ones you need more of in yellow.</p>
             <div className={grid}>{almost.map(card)}</div>
           </section>
         )}

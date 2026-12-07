@@ -27,6 +27,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   customAllergies: [],
   dislikes: [],
   atHome: [],
+  atHomeQty: {},
   cuisines: [],
   maxMinutes: 60,
   people: 2,
@@ -47,6 +48,12 @@ export function recipeConflicts(recipe: Recipe, prefs: Preferences): string[] {
   }
   if (recipe.minutes > prefs.maxMinutes) reasons.push(`takes ${recipe.minutes} min`)
   return reasons
+}
+
+/** How much of an ingredient is at home: 0 = none, Infinity = in the fridge but amount not tracked. */
+export function fridgeAmount(prefs: Pick<Preferences, 'atHome' | 'atHomeQty'>, id: string): number {
+  if (!prefs.atHome.includes(id)) return 0
+  return prefs.atHomeQty?.[id] ?? Infinity
 }
 
 export const isAllowed = (recipe: Recipe, prefs: Preferences) => recipeConflicts(recipe, prefs).length === 0

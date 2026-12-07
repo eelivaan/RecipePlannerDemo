@@ -56,6 +56,8 @@ export interface Preferences {
   customAllergies: string[]
   dislikes: string[] // ingredient ids
   atHome: string[] // ingredient ids already in the fridge
+  /** Optional amounts for fridge items, in the ingredient's unit. No entry = amount not tracked, assume enough. */
+  atHomeQty: Record<string, number>
   cuisines: Cuisine[]
   maxMinutes: number
   people: number
@@ -70,7 +72,13 @@ export interface PlanDay {
 
 export interface ShoppingItem {
   ingredient: Ingredient
+  /** Total needed for the week */
   qty: number
   usedIn: string[] // recipe titles
+  /** Amount in the fridge: 0 = none, Infinity = in the fridge but amount not tracked */
+  have: number
+  /** The fridge covers the whole amount */
   haveAtHome: boolean
+  /** What's left to buy after using the fridge */
+  buy: number
 }

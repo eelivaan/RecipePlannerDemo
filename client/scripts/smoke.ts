@@ -4,7 +4,7 @@ import { DEFAULT_PREFERENCES, isAllowed } from '../src/lib/preferences.ts'
 import { generatePlan, ingredientUsage } from '../src/lib/planner.ts'
 import { buildShoppingList } from '../src/lib/shopping.ts'
 import { defaultPicks, mixRecipes } from '../src/lib/mix.ts'
-import { createFridgeRecipe, fridgeMatches } from '../src/lib/fridge.ts'
+import { checkRecipe, createFridgeRecipe, fridgeMatches, shoppingNeeds } from '../src/lib/fridge.ts'
 
 const prefs = { ...DEFAULT_PREFERENCES, diet: 'vegetarian' as const, allergies: ['peanuts' as const], atHome: ['spinach'] }
 const allowed = MOCK_RECIPES.filter((r) => isAllowed(r, prefs))
@@ -32,16 +32,27 @@ console.assert(new Set(many.map((d) => d.recipe.id)).size === 7, '7 distinct whe
 
 // Fridge: what can I cook with only what I have, and can I build my own recipe from it?
 const fridgeIds = ['eggs', 'zucchini', 'spinach', 'feta', 'onion']
-const matches = fridgeMatches(MOCK_RECIPES, fridgeIds)
-const cookNow = matches.filter((m) => m.missing.length === 0).map((m) => m.recipe.title)
+const fridgePrefs = { ...DEFAULT_PREFERENCES, atHome: fridgeIds }
+const matches = fridgeMatches(MOCK_RECIPES, fridgePrefs)
+const cookNow = matches.filter((m) => shoppingNeeds(m).length === 0).map((m) => m.recipe.title)
 console.log(`\nFridge (${fridgeIds.join(', ')}) → cook now: ${cookNow.join(', ')}`)
-console.log(`Almost (1–2 missing): ${matches.filter((m) => m.missing.length > 0 && m.missing.length <= 2).map((m) => `${m.recipe.title} [+${m.missing.map((i) => i.name).join(', ')}]`).join('; ')}`)
+console.log(`Almost (1–2 missing): ${matches.filter((m) => shoppingNeeds(m).length > 0 && shoppingNeeds(m).length <= 2).map((m) => `${m.recipe.title} [+${shoppingNeeds(m).map((l) => l.ingredient.name).join(', ')}]`).join('; ')}`)
 console.assert(cookNow.includes('Zucchini Feta Frittata'), 'frittata cookable (olive oil is a staple)')
-console.assert(matches.every((m) => m.missing.every((i) => !fridgeIds.includes(i.id) && !i.pantry)), 'missing never lists fridge items or staples')
-console.assert(matches.every((m, i) => i === 0 || matches[i - 1].missing.length <= m.missing.length), 'sorted by fewest missing')
+console.assert(matches.every((m) => m.missing.every((l) => !fridgeIds.includes(l.ingredient.id) && !l.ingredient.pantry)), 'missing never lists fridge items or staples')
+console.assert(matches.every((m, i) => i === 0 || shoppingNeeds(matches[i - 1]).length <= shoppingNeeds(m).length), 'sorted by fewest to buy')
 
-const own = createFridgeRecipe(INGREDIENT_CATALOG.filter((i) => ['eggs', 'spinach', 'rice'].includes(i.id)), MOCK_RECIPES, { minutes: 15 })
+// Amounts: the frittata needs 5 eggs for 2 people; with only 2 eggs you're 3 short
+const counted = { ...fridgePrefs, atHomeQty: { eggs: 2 } }
+const frittata = checkRecipe(MOCK_RECIPES.find((r) => r.id === 'zucchini-frittata')!, counted)
+console.log(`Frittata with 2 eggs → short: ${frittata.short.map((l) => `${l.ingredient.name} +${l.toBuy}`).join(', ')}`)
+console.assert(frittata.short.length === 1 && frittata.short[0].toBuy === 3, 'short by 3 eggs')
+console.assert(checkRecipe(frittata.recipe, { ...counted, people: 4 }).short[0]?.toBuy === 8, 'scales to people: 10 eggs needed for 4')
+const eggList = buildShoppingList([{ day: 'Mon', recipe: frittata.recipe, repeat: false }], counted).find((i) => i.ingredient.id === 'eggs')!
+console.assert(eggList.buy === 3 && !eggList.haveAtHome && eggList.have === 2, 'shopping list buys only the 3 missing eggs')
+
+const own = createFridgeRecipe(INGREDIENT_CATALOG.filter((i) => ['eggs', 'spinach', 'rice'].includes(i.id)), MOCK_RECIPES, { minutes: 15, servings: 2, have: { eggs: 2 } })
 console.log(`Created: ${own.emoji} ${own.title} (${own.cuisine}, ${own.minutes} min) → ${own.ingredients.map((i) => `${i.name} ${i.qty}${i.unit} [${i.role}]`).join(', ')}`)
 console.assert(own.ingredients.map((i) => i.role).join() === 'base,protein,veg', 'roles inferred and ordered')
-console.assert(fridgeMatches([own], ['eggs', 'spinach', 'rice'])[0]?.missing.length === 0, 'created recipe is cookable from the fridge')
+console.assert(own.ingredients.find((i) => i.id === 'eggs')?.qty === 2, 'created recipe never uses more than you have')
+console.assert(shoppingNeeds(checkRecipe(own, { ...DEFAULT_PREFERENCES, atHome: ['eggs', 'spinach', 'rice'], atHomeQty: { eggs: 2 } })).length === 0, 'created recipe is cookable from the fridge')
 console.assert(isAllowed(own, prefs), 'created recipe passes the vegetarian prefs')
