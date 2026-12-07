@@ -28,6 +28,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   dislikes: [],
   atHome: [],
   atHomeQty: {},
+  fridgeFilter: true,
   cuisines: [],
   maxMinutes: 60,
   people: 2,
@@ -74,9 +75,13 @@ export function sharedWith(recipe: Recipe, saved: Recipe[]): string[] {
   return recipe.ingredients.filter((i) => !i.pantry && savedIds.has(i.id)).map((i) => i.name)
 }
 
-/** Deck order: preferred cuisines first, then meals reusing what you already saved, then rating. */
+/** Fridge ingredients a recipe uses (pantry staples don't count: everyone has those). */
+export const fridgeIngredientsUsed = (recipe: Recipe, prefs: Pick<Preferences, 'atHome' | 'atHomeQty'>) =>
+  recipe.ingredients.filter((i) => !i.pantry && fridgeAmount(prefs, i.id) > 0)
+
+/** Deck order: preferred cuisines first, then meals using your fridge, then ones reusing what you saved, then rating. */
 export function sortDeck(recipes: Recipe[], prefs: Preferences, saved: Recipe[]): Recipe[] {
   const score = (r: Recipe) =>
-    (prefs.cuisines.includes(r.cuisine) ? 10 : 0) + sharedWith(r, saved).length * 1.5 + r.rating
+    (prefs.cuisines.includes(r.cuisine) ? 10 : 0) + fridgeIngredientsUsed(r, prefs).length * 3 + sharedWith(r, saved).length * 1.5 + r.rating
   return [...recipes].sort((a, b) => score(b) - score(a))
 }

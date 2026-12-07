@@ -1,6 +1,6 @@
 import type { Ingredient, IngredientRole, Preferences, Recipe, RecipeIngredient } from '../types.ts'
 import { ROLES } from './mix.ts'
-import { fridgeAmount } from './preferences.ts'
+import { fridgeAmount, fridgeIngredientsUsed } from './preferences.ts'
 import { roundQty } from './shopping.ts'
 
 type FridgePrefs = Pick<Preferences, 'atHome' | 'atHomeQty' | 'people'>
@@ -24,6 +24,14 @@ export interface FridgeMatch {
   /** Not in the fridge at all */
   missing: FridgeLine[]
 }
+
+/** The fridge ingredients the recipe filter looks for: ones you have some of, minus pantry staples. */
+export const fridgeFilterIngredients = (prefs: Pick<Preferences, 'atHome' | 'atHomeQty'>, catalog: Ingredient[]): Ingredient[] =>
+  catalog.filter((i) => !i.pantry && fridgeAmount(prefs, i.id) > 0)
+
+/** With the filter on, a recipe must use at least one of your fridge ingredients. */
+export const passesFridgeFilter = (recipe: Recipe, prefs: Pick<Preferences, 'atHome' | 'atHomeQty'>, filterOn: boolean) =>
+  !filterOn || fridgeIngredientsUsed(recipe, prefs).length > 0
 
 /** Everything a recipe still needs from the shop: what you're short of plus what's missing. */
 export const shoppingNeeds = (m: FridgeMatch) => [...m.short, ...m.missing]

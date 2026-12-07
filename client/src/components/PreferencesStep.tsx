@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { Ingredient, Preferences } from '../types.ts'
 import { ALLERGENS, CUISINES, DIETS } from '../lib/preferences.ts'
 import { Card, Chip, PrimaryButton, SectionBar } from './ui.tsx'
@@ -7,8 +7,10 @@ import { FridgeEditor } from './FridgeEditor.tsx'
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
-export function PreferencesStep({ prefs, setPrefs, catalog, matchCount, total, onNext }: {
+export function PreferencesStep({ prefs, setPrefs, catalog, matchCount, total, onNext, fridgeFilter, fridgeFilterOn }: {
   prefs: Preferences; setPrefs: (p: Preferences) => void; catalog: Ingredient[]; matchCount: number; total: number; onNext: () => void
+  /** The fridge filter switch (empty when there's nothing in the fridge to filter by) */
+  fridgeFilter: ReactNode; fridgeFilterOn: boolean
 }) {
   const [custom, setCustom] = useState('')
   const set = <K extends keyof Preferences>(k: K, v: Preferences[K]) => setPrefs({ ...prefs, [k]: v })
@@ -64,6 +66,7 @@ export function PreferencesStep({ prefs, setPrefs, catalog, matchCount, total, o
         <section>
           <SectionBar hint="The planner uses these up first, and your shopping list only asks for what's missing.">🧊 Already in my fridge</SectionBar>
           <FridgeEditor catalog={catalog} fridge={prefs} onChange={(atHome, atHomeQty) => setPrefs({ ...prefs, atHome, atHomeQty })} />
+          {fridgeFilter && <div className="mt-3">{fridgeFilter}</div>}
         </section>
 
         <section>
@@ -86,7 +89,9 @@ export function PreferencesStep({ prefs, setPrefs, catalog, matchCount, total, o
       </Card>
 
       <div className="flex flex-col items-center gap-2">
-        <p className="text-sm font-semibold text-ink/70"><span className="text-berry">{matchCount}</span> of {total} meals match your preferences</p>
+        <p className="text-center text-sm font-semibold text-ink/70">
+          <span className="text-berry">{matchCount}</span> of {total} meals match your preferences{fridgeFilterOn && ' and use something from your fridge'}
+        </p>
         <PrimaryButton onClick={onNext} disabled={matchCount === 0}>Start swiping →</PrimaryButton>
       </div>
     </div>

@@ -1,10 +1,10 @@
 // Quick logic check without a browser: node --experimental-strip-types scripts/smoke.ts
 import { INGREDIENT_CATALOG, MOCK_RECIPES } from '../src/data/mockRecipes.ts'
-import { DEFAULT_PREFERENCES, isAllowed } from '../src/lib/preferences.ts'
+import { DEFAULT_PREFERENCES, ingredientCatalog, isAllowed } from '../src/lib/preferences.ts'
 import { generatePlan, ingredientUsage } from '../src/lib/planner.ts'
 import { buildShoppingList } from '../src/lib/shopping.ts'
 import { defaultPicks, mixRecipes } from '../src/lib/mix.ts'
-import { checkRecipe, createFridgeRecipe, fridgeMatches, shoppingNeeds } from '../src/lib/fridge.ts'
+import { checkRecipe, createFridgeRecipe, fridgeFilterIngredients, fridgeMatches, passesFridgeFilter, shoppingNeeds } from '../src/lib/fridge.ts'
 import { recipeSteps, speechParts } from '../src/lib/speech.ts'
 import { cartItemsFor, mergeCartItems, toCartItem } from '../src/lib/cart.ts'
 
@@ -75,3 +75,14 @@ const cartAfter = mergeCartItems(mergeCartItems([], [eggsItem]), [eggsItem, toCa
 console.log(`\nCart: ${cartAfter.map((i) => `${i.name} ${i.qty} ${i.unit}`).join(', ')}`)
 console.assert(cartAfter.length === 2 && cartAfter[0].qty === 6, 'merges quantities')
 console.assert(cartItemsFor(shoppingNeeds(frittata))[0]?.qty === 3, 'cart gets only what the fridge is short of')
+
+// Fridge filter: with 2 eggs and yogurt in the fridge, only meals using eggs or yogurt are shown
+const eggsYogurt = { ...DEFAULT_PREFERENCES, atHome: ['eggs', 'yogurt'], atHomeQty: { eggs: 2 } }
+const filterIngs = fridgeFilterIngredients(eggsYogurt, ingredientCatalog(MOCK_RECIPES))
+const shown = MOCK_RECIPES.filter((r) => passesFridgeFilter(r, eggsYogurt, filterIngs.length > 0))
+console.log(`\nFridge filter (eggs, yogurt): ${shown.length}/${MOCK_RECIPES.length} → ${shown.map((r) => r.title).join(', ')}`)
+console.assert(shown.length > 0 && shown.length < MOCK_RECIPES.length, 'filter narrows the list')
+console.assert(shown.every((r) => r.ingredients.some((i) => i.id === 'eggs' || i.id === 'yogurt')), 'every shown meal uses eggs or yogurt')
+console.assert(MOCK_RECIPES.filter((r) => passesFridgeFilter(r, eggsYogurt, false)).length === MOCK_RECIPES.length, 'switching it off shows everything')
+const pantryOnly = { ...DEFAULT_PREFERENCES, atHome: ['oliveOil'] }
+console.assert(fridgeFilterIngredients(pantryOnly, ingredientCatalog(MOCK_RECIPES)).length === 0, 'pantry staples alone do not filter')

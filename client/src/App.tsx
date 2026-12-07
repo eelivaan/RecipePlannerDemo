@@ -6,7 +6,7 @@ import { useCart } from './hooks/useCart.ts'
 import { DEFAULT_PREFERENCES, ingredientCatalog, isAllowed, sortDeck } from './lib/preferences.ts'
 import { generatePlan } from './lib/planner.ts'
 import { buildShoppingList } from './lib/shopping.ts'
-import { fridgeMatches, shoppingNeeds } from './lib/fridge.ts'
+import { fridgeFilterIngredients, fridgeMatches, passesFridgeFilter, shoppingNeeds } from './lib/fridge.ts'
 import { PreferencesStep } from './components/PreferencesStep.tsx'
 import { FridgeStep } from './components/FridgeStep.tsx'
 import { SwipeDeck } from './components/SwipeDeck.tsx'
@@ -15,6 +15,7 @@ import { PlanStep } from './components/PlanStep.tsx'
 import { ShoppingStep } from './components/ShoppingStep.tsx'
 import { RecipeModal } from './components/RecipeModal.tsx'
 import { CartPanel } from './components/CartPanel.tsx'
+import { FridgeFilterSwitch } from './components/FridgeFilterSwitch.tsx'
 
 const STEPS = [
   { id: 'prefs', label: 'Preferences', emoji: '⚙️' },
@@ -49,7 +50,14 @@ export default function App() {
   const all = useMemo(() => [...recipes, ...myRecipes], [recipes, myRecipes])
   const byId = useMemo(() => new Map(all.map((r) => [r.id, r])), [all])
   const catalog = useMemo(() => ingredientCatalog(recipes), [recipes])
-  const allowed = useMemo(() => recipes.filter((r) => isAllowed(r, prefs)), [recipes, prefs])
+  // Fridge filter: with ingredients in the fridge, only show meals that use at least one of them
+  const fridgeFilterIngs = useMemo(() => fridgeFilterIngredients(prefs, catalog), [prefs, catalog])
+  const fridgeFilterOn = prefs.fridgeFilter && fridgeFilterIngs.length > 0
+  const setFridgeFilter = (on: boolean) => setPrefs({ ...prefs, fridgeFilter: on })
+  const allowed = useMemo(
+    () => recipes.filter((r) => isAllowed(r, prefs) && passesFridgeFilter(r, prefs, fridgeFilterOn)),
+    [recipes, prefs, fridgeFilterOn],
+  )
   // Saved meals that still fit the current preferences (changing allergies hides conflicting ones)
   const saved = useMemo(() => likedIds.map((id) => byId.get(id)).filter((r): r is Recipe => !!r && isAllowed(r, prefs)), [likedIds, byId, prefs])
   const deck = useMemo(
@@ -128,11 +136,16 @@ export default function App() {
       ) : (
         <main>
           {step === 'prefs' && (
-            <PreferencesStep prefs={prefs} setPrefs={setPrefs} catalog={catalog} matchCount={allowed.length} total={recipes.length} onNext={() => setStep('swipe')} />
+            <PreferencesStep prefs={prefs} setPrefs={setPrefs} catalog={catalog} matchCount={allowed.length} total={recipes.length} onNext={() => setStep('swipe')}
+              fridgeFilter={fridgeFilterIngs.length > 0 && <FridgeFilterSwitch on={prefs.fridgeFilter} ingredients={fridgeFilterIngs} onChange={setFridgeFilter} />}
+              fridgeFilterOn={fridgeFilterOn} />
           )}
           {step === 'fridge' && (
             <FridgeStep prefs={prefs} setPrefs={setPrefs} catalog={catalog} recipes={recipes} matches={fridge}
               likedIds={likedIds} onToggleSave={toggleLiked} onCreate={addMyRecipe} onOpen={open} onAddToCart={cart.add} />
+          )}
+          {step === 'swipe' && fridgeFilterIngs.length > 0 && (
+            <div className="mx-auto mb-4 max-w-md"><FridgeFilterSwitch on={prefs.fridgeFilter} ingredients={fridgeFilterIngs} onChange={setFridgeFilter} /></div>
           )}
           {step === 'swipe' && (
             <SwipeDeck deck={deck} saved={saved} skippedCount={skippedIds.length}

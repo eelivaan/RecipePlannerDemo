@@ -60,6 +60,8 @@ export interface Preferences {
   atHome: string[] // ingredient ids already in the fridge
   /** Optional amounts for fridge items, in the ingredient's unit. No entry = amount not tracked, assume enough. */
   atHomeQty: Record<string, number>
+  /** Only show recipes that use at least one fridge ingredient (when the fridge has any) */
+  fridgeFilter: boolean
   cuisines: Cuisine[]
   maxMinutes: number
   people: number
