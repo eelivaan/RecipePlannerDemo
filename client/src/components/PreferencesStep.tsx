@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Ingredient, Preferences } from '../types.ts'
 import { ALLERGENS, CUISINES, DIETS } from '../lib/preferences.ts'
-import { Card, Chip, PrimaryButton, SectionTitle } from './ui.tsx'
+import { Card, Chip, PrimaryButton, SectionBar } from './ui.tsx'
 import { IngredientPicker } from './IngredientPicker.tsx'
 import { FridgeEditor } from './FridgeEditor.tsx'
 
@@ -19,15 +19,17 @@ export function PreferencesStep({ prefs, setPrefs, catalog, matchCount, total, o
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <Card>
-        <SectionTitle hint="We'll only show meals that fit.">🥗 Diet</SectionTitle>
-        <div className="flex flex-wrap gap-2">
-          {DIETS.map((d) => <Chip key={d.id} active={prefs.diet === d.id} onClick={() => set('diet', d.id)}>{d.emoji} {d.label}</Chip>)}
-        </div>
+    <div className="mx-auto max-w-3xl space-y-5">
+      <Card className="space-y-7">
+        <section>
+          <SectionBar sparkle="top-right" hint="We'll only show meals that fit.">🥗 Diet</SectionBar>
+          <div className="flex flex-wrap gap-2">
+            {DIETS.map((d) => <Chip key={d.id} active={prefs.diet === d.id} onClick={() => set('diet', d.id)}>{d.emoji} {d.label}</Chip>)}
+          </div>
+        </section>
 
-        <div className="mt-6">
-          <SectionTitle hint="Meals containing these are never shown.">⚠️ Allergies & intolerances</SectionTitle>
+        <section>
+          <SectionBar sparkle="right" hint="Meals containing these are never shown.">⚠️ Allergies & intolerances</SectionBar>
           <div className="flex flex-wrap gap-2">
             {ALLERGENS.map((a) => (
               <Chip key={a.id} tone="red" active={prefs.allergies.includes(a.id)} onClick={() => set('allergies', toggle(prefs.allergies, a.id))}>
@@ -43,42 +45,47 @@ export function PreferencesStep({ prefs, setPrefs, catalog, matchCount, total, o
               className="flex-1 rounded-full bg-berry-soft/60 px-4 py-2 text-sm outline-none ring-berry/40 focus:ring-2" />
             <button className="rounded-full bg-ink px-4 text-sm font-bold text-white">Add</button>
           </form>
-        </div>
+        </section>
 
-        <div className="mt-6">
-          <SectionTitle hint="Swipe deck shows these first.">🌍 Favourite cuisines</SectionTitle>
+        <section>
+          <SectionBar sparkle="left" hint="Swipe deck shows these first.">🌍 Favourite cuisines</SectionBar>
           <div className="flex flex-wrap gap-2">
             {CUISINES.map((c) => <Chip key={c} tone="sky" active={prefs.cuisines.includes(c)} onClick={() => set('cuisines', toggle(prefs.cuisines, c))}>{c}</Chip>)}
           </div>
-        </div>
+        </section>
       </Card>
 
-      <Card>
-        <SectionTitle hint="Recipes with these ingredients are skipped.">👎 Ingredients I dislike</SectionTitle>
-        <IngredientPicker catalog={catalog} selected={prefs.dislikes} onChange={(v) => set('dislikes', v)} tone="berry" placeholder="Search ingredients… (e.g. mushrooms)" />
+      <Card className="space-y-7">
+        <section>
+          <SectionBar sparkle="bottom-left" hint="Recipes with these ingredients are skipped.">👎 Ingredients I dislike</SectionBar>
+          <IngredientPicker catalog={catalog} selected={prefs.dislikes} onChange={(v) => set('dislikes', v)} tone="berry" placeholder="Search ingredients… (e.g. mushrooms)" />
+        </section>
 
-        <div className="mt-6">
-          <SectionTitle hint="The planner uses these up first, and your shopping list only asks for what's missing.">🧊 Already in my fridge</SectionTitle>
+        <section>
+          <SectionBar sparkle="top-right" hint="The planner uses these up first, and your shopping list only asks for what's missing.">🧊 Already in my fridge</SectionBar>
           <FridgeEditor catalog={catalog} fridge={prefs} onChange={(atHome, atHomeQty) => setPrefs({ ...prefs, atHome, atHomeQty })} />
-        </div>
+        </section>
 
-        <div className="mt-6 grid grid-cols-2 gap-4">
-          <label className="block">
-            <span className="text-sm font-bold">⏱ Max cooking time: {prefs.maxMinutes} min</span>
-            <input type="range" min={10} max={60} step={5} value={prefs.maxMinutes} onChange={(e) => set('maxMinutes', +e.target.value)} className="mt-2 w-full accent-berry" />
-          </label>
-          <div>
-            <span className="text-sm font-bold">👥 Cooking for</span>
-            <div className="mt-1 flex items-center gap-3">
-              <button className="h-8 w-8 rounded-full bg-berry-soft font-bold" onClick={() => set('people', Math.max(1, prefs.people - 1))}>−</button>
-              <span className="text-xl font-extrabold">{prefs.people}</span>
-              <button className="h-8 w-8 rounded-full bg-berry-soft font-bold" onClick={() => set('people', Math.min(8, prefs.people + 1))}>+</button>
+        <section>
+          <SectionBar sparkle="right">⏱ Cooking time & people</SectionBar>
+          <div className="grid grid-cols-2 gap-4 px-1">
+            <label className="block">
+              <span className="text-sm font-bold">Max cooking time: {prefs.maxMinutes} min</span>
+              <input type="range" min={10} max={60} step={5} value={prefs.maxMinutes} onChange={(e) => set('maxMinutes', +e.target.value)} className="mt-2 w-full accent-berry" />
+            </label>
+            <div>
+              <span className="text-sm font-bold">👥 Cooking for</span>
+              <div className="mt-1 flex items-center gap-3">
+                <button className="h-8 w-8 rounded-full bg-berry-soft font-bold" onClick={() => set('people', Math.max(1, prefs.people - 1))}>−</button>
+                <span className="text-xl font-extrabold">{prefs.people}</span>
+                <button className="h-8 w-8 rounded-full bg-berry-soft font-bold" onClick={() => set('people', Math.min(8, prefs.people + 1))}>+</button>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
       </Card>
 
-      <div className="flex flex-col items-center gap-2 md:col-span-2">
+      <div className="flex flex-col items-center gap-2">
         <p className="text-sm font-semibold text-ink/70"><span className="text-berry">{matchCount}</span> of {total} meals match your preferences</p>
         <PrimaryButton onClick={onNext} disabled={matchCount === 0}>Start swiping →</PrimaryButton>
       </div>

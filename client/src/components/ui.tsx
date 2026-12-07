@@ -27,6 +27,38 @@ export function SectionTitle({ children, hint }: { children: ReactNode; hint?: R
   )
 }
 
+/** Four-pointed sparkle (✦) used to decorate section bars. */
+function Sparkle({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={`pointer-events-none absolute h-6 w-6 drop-shadow ${className}`}>
+      <path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"
+        className="fill-berry stroke-white" strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+const SPARKLE_SPOT = {
+  'top-right': '-right-2.5 -top-3',
+  right: '-right-3 top-1/2 -translate-y-1/2',
+  left: '-left-3 top-1/2 -translate-y-1/2',
+  'bottom-left': '-bottom-3 -left-2.5',
+} as const
+
+/** Full-width blue header bar for a section, with a sparkle on one corner and an optional hint below. */
+export function SectionBar({ children, hint, sparkle = 'top-right' }: {
+  children: ReactNode; hint?: ReactNode; sparkle?: keyof typeof SPARKLE_SPOT
+}) {
+  return (
+    <div className="mb-3">
+      <div className="relative rounded-2xl bg-sky px-4 py-2.5 shadow-md shadow-sky/30">
+        <h3 className="text-base font-extrabold text-white">{children}</h3>
+        <Sparkle className={SPARKLE_SPOT[sparkle]} />
+      </div>
+      {hint && <p className="mt-2 px-1 text-sm text-ink/60">{hint}</p>}
+    </div>
+  )
+}
+
 export function PrimaryButton({ children, onClick, disabled }: { children: ReactNode; onClick?: () => void; disabled?: boolean }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled}
