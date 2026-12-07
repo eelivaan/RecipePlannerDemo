@@ -80,6 +80,7 @@ export function SavedStep({ saved, onRemove, onCreateMix, onPlan, onBack }: {
                 <div className="relative">
                   <RecipeHero recipe={r} size="sm" />
                   {r.mixedFrom && <span className="absolute left-2 top-2 rounded-full bg-ink px-2 py-0.5 text-xs font-bold text-white">✨ Remix</span>}
+                  {r.fromFridge && <span className="absolute left-2 top-2 rounded-full bg-sky px-2 py-0.5 text-xs font-bold text-white">🧊 From fridge</span>}
                   <button onClick={() => onRemove(r.id)} aria-label="Remove" className="absolute right-2 top-2 h-7 w-7 rounded-full bg-white/90 text-sm shadow">✕</button>
                 </div>
                 <div className="space-y-2 p-3">

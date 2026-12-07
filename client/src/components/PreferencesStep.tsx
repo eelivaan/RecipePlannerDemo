@@ -5,7 +5,7 @@ import { Card, Chip, PrimaryButton, SectionTitle } from './ui.tsx'
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
-function IngredientPicker({ catalog, selected, onChange, tone, placeholder }: {
+export function IngredientPicker({ catalog, selected, onChange, tone, placeholder }: {
   catalog: Ingredient[]; selected: string[]; onChange: (ids: string[]) => void; tone: 'berry' | 'sky' | 'red'; placeholder: string
 }) {
   const [q, setQ] = useState('')

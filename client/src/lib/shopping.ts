@@ -2,7 +2,7 @@ import type { Aisle, PlanDay, Preferences, ShoppingItem } from '../types.ts'
 
 const COUNTABLE = new Set(['pcs', 'cans', 'cloves', 'bunch', 'slices', 'cm', 'tbsp', 'tsp', 'pinch'])
 
-function roundQty(qty: number, unit: string) {
+export function roundQty(qty: number, unit: string) {
   if (COUNTABLE.has(unit)) return Math.ceil(qty)
   return Math.ceil(qty / 10) * 10 // grams / ml → nearest 10 up
 }

@@ -45,6 +45,8 @@ export interface Recipe {
   ingredients: RecipeIngredient[]
   /** Set when the user created this recipe by mixing two others */
   mixedFrom?: [string, string]
+  /** Set when the user built this recipe from their fridge ingredients */
+  fromFridge?: boolean
 }
 
 export interface Preferences {

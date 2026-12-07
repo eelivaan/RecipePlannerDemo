@@ -5,7 +5,9 @@ import { usePersistentState } from './hooks/usePersistentState.ts'
 import { DEFAULT_PREFERENCES, ingredientCatalog, isAllowed, sortDeck } from './lib/preferences.ts'
 import { generatePlan } from './lib/planner.ts'
 import { buildShoppingList } from './lib/shopping.ts'
+import { fridgeMatches } from './lib/fridge.ts'
 import { PreferencesStep } from './components/PreferencesStep.tsx'
+import { FridgeStep } from './components/FridgeStep.tsx'
 import { SwipeDeck } from './components/SwipeDeck.tsx'
 import { SavedStep } from './components/SavedStep.tsx'
 import { PlanStep } from './components/PlanStep.tsx'
@@ -13,6 +15,7 @@ import { ShoppingStep } from './components/ShoppingStep.tsx'
 
 const STEPS = [
   { id: 'prefs', label: 'Preferences', emoji: '⚙️' },
+  { id: 'fridge', label: 'Fridge', emoji: '🧊' },
   { id: 'swipe', label: 'Swipe', emoji: '💘' },
   { id: 'saved', label: 'Saved & Mix', emoji: '🔖' },
   { id: 'plan', label: 'Week plan', emoji: '📅' },
@@ -27,7 +30,8 @@ export default function App() {
   const [prefs, setPrefs] = usePersistentState<Preferences>('tastyly.prefs', DEFAULT_PREFERENCES)
   const [likedIds, setLikedIds] = usePersistentState<string[]>('tastyly.liked', [])
   const [skippedIds, setSkippedIds] = usePersistentState<string[]>('tastyly.skipped', [])
-  const [mixes, setMixes] = usePersistentState<Recipe[]>('tastyly.mixes', [])
+  // Recipes the user made: remixes and fridge creations (storage key predates fridge recipes)
+  const [myRecipes, setMyRecipes] = usePersistentState<Recipe[]>('tastyly.mixes', [])
   const [planIds, setPlanIds] = usePersistentState<string[]>('tastyly.plan', [])
   const [checked, setChecked] = usePersistentState<string[]>('tastyly.checked', [])
 
@@ -35,7 +39,7 @@ export default function App() {
     recipeRepository.listRecipes().then(setRecipes).catch((e: Error) => setLoadError(e.message))
   }, [])
 
-  const all = useMemo(() => [...recipes, ...mixes], [recipes, mixes])
+  const all = useMemo(() => [...recipes, ...myRecipes], [recipes, myRecipes])
   const byId = useMemo(() => new Map(all.map((r) => [r.id, r])), [all])
   const catalog = useMemo(() => ingredientCatalog(recipes), [recipes])
   const allowed = useMemo(() => recipes.filter((r) => isAllowed(r, prefs)), [recipes, prefs])
@@ -51,6 +55,11 @@ export default function App() {
     return recipesInPlan.map((recipe, i) => ({ day: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i], recipe, repeat: recipesInPlan.slice(0, i).some((r) => r.id === recipe.id) }))
   }, [planIds, byId])
   const shopping = useMemo(() => buildShoppingList(plan, prefs), [plan, prefs])
+  const fridge = useMemo(() => fridgeMatches(all.filter((r) => isAllowed(r, prefs)), prefs.atHome), [all, prefs])
+  const cookNowCount = fridge.filter((m) => m.missing.length === 0).length
+
+  const addMyRecipe = (r: Recipe) => { setMyRecipes((m) => [...m, r]); setLikedIds((ids) => [...ids, r.id]) }
+  const toggleLiked = (id: string) => setLikedIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
 
   const makePlan = useCallback((jitter = 0) => {
     setPlanIds(generatePlan(saved, prefs, jitter).map((d) => d.recipe.id))
@@ -60,7 +69,7 @@ export default function App() {
 
   const reset = () => {
     if (!confirm('Start over? This clears your preferences, swipes and plan.')) return
-    setPrefs(DEFAULT_PREFERENCES); setLikedIds([]); setSkippedIds([]); setMixes([]); setPlanIds([]); setChecked([]); setStep('prefs')
+    setPrefs(DEFAULT_PREFERENCES); setLikedIds([]); setSkippedIds([]); setMyRecipes([]); setPlanIds([]); setChecked([]); setStep('prefs')
   }
 
   const go = (s: Step) => {
@@ -88,7 +97,7 @@ export default function App() {
         {STEPS.map((s, i) => {
           const active = step === s.id
           const disabled = (s.id === 'plan' || s.id === 'shop') && saved.length === 0
-          const badge = s.id === 'saved' ? saved.length : s.id === 'swipe' ? deck.length : null
+          const badge = s.id === 'saved' ? saved.length : s.id === 'swipe' ? deck.length : s.id === 'fridge' ? cookNowCount : null
           return (
             <button key={s.id} disabled={disabled} onClick={() => go(s.id)}
               className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold transition disabled:opacity-35 ${
@@ -108,6 +117,10 @@ export default function App() {
           {step === 'prefs' && (
             <PreferencesStep prefs={prefs} setPrefs={setPrefs} catalog={catalog} matchCount={allowed.length} total={recipes.length} onNext={() => setStep('swipe')} />
           )}
+          {step === 'fridge' && (
+            <FridgeStep prefs={prefs} setPrefs={setPrefs} catalog={catalog} recipes={recipes} matches={fridge}
+              likedIds={likedIds} onToggleSave={toggleLiked} onCreate={addMyRecipe} />
+          )}
           {step === 'swipe' && (
             <SwipeDeck deck={deck} saved={saved} skippedCount={skippedIds.length}
               onLike={(r) => setLikedIds((ids) => (ids.includes(r.id) ? ids : [...ids, r.id]))}
@@ -118,7 +131,7 @@ export default function App() {
           {step === 'saved' && (
             <SavedStep saved={saved}
               onRemove={(id) => setLikedIds((ids) => ids.filter((x) => x !== id))}
-              onCreateMix={(r) => { setMixes((m) => [...m, r]); setLikedIds((ids) => [...ids, r.id]) }}
+              onCreateMix={addMyRecipe}
               onPlan={() => makePlan()} onBack={() => setStep('swipe')} />
           )}
           {step === 'plan' && <PlanStep plan={plan} prefs={prefs} onRegenerate={() => makePlan(1)} onShopping={() => setStep('shop')} />}
